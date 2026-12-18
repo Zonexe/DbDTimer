@@ -1,0 +1,36 @@
+namespace DbDTimer.Infrastructure.Configuration;
+
+/// <summary>
+/// Application settings persisted as JSON in %APPDATA%\DbDTimer\config.json.
+/// The down-detection regex lives here so it can be adapted after manual
+/// inspection of real DBD log lines without recompiling.
+/// </summary>
+public sealed class AppConfig
+{
+    /// <summary>Regex matched against each new DBD log line to detect a down. Default is a placeholder.</summary>
+    public string DownPatternRegex { get; set; } = @"(?i)\b(downed|incapacitated)\b";
+
+    /// <summary>Optional regex capturing the player name from a matched line (group 1).</summary>
+    public string? PlayerNamePatternRegex { get; set; }
+
+    /// <summary>Hotkey virtual key codes/names per action. See GlobalHotkeyService for mapping.</summary>
+    public HotkeyConfig Hotkeys { get; set; } = new();
+
+    public bool OverlayVisible { get; set; } = true;
+
+    public bool AutostartWithWindows { get; set; }
+
+    public bool MainWindowOnTop { get; set; }
+}
+
+public sealed class HotkeyConfig
+{
+    /// <summary>Virtual-key code for start/pause toggle. Default F8.</summary>
+    public uint ToggleTimerVk { get; set; } = 0x77; // VK_F8
+
+    /// <summary>Virtual-key code for reset. Default F9.</summary>
+    public uint ResetTimerVk { get; set; } = 0x78; // VK_F9
+
+    /// <summary>Virtual-key code for overlay toggle. Default F10.</summary>
+    public uint ToggleOverlayVk { get; set; } = 0x79; // VK_F10
+}
