@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DbDTimer.App/DbDTimer.App.csproj" />
+    <Project Path="src/DbDTimer.Core/DbDTimer.Core.csproj" />
+    <Project Path="src/DbDTimer.Infrastructure/DbDTimer.Infrastructure.csproj" />
+    <Project Path="src/DbDTimer.Tests/DbDTimer.Tests.csproj" />
+  </Folder>
+</Solution>

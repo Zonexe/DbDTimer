@@ -1,0 +1,25 @@
+# .NET build artifacts
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Rider / VS Code
+.idea/
+*.shw
+
+# Local databases and logs
+*.db
+*.db-*
+logs/
+*.log
+
+# OS
+Thumbs.db
+Desktop.ini
