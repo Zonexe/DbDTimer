@@ -22,6 +22,9 @@ killer).
 
 - Windows 10/11, x64.
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) to build.
+- The projects target `net8.0-windows` with `RollForward=LatestMajor`, so the
+  app also runs on newer installed runtimes (e.g. .NET 10) when the .NET 8
+  runtime is not installed.
 
 ## Build
 
@@ -50,7 +53,14 @@ dotnet test
 | F10  | Show / hide overlay        |
 
 Hotkeys, the down-detection regex, overlay settings and autostart are
-configured in `%APPDATA%\DbDTimer\config.json`.
+configured in `%APPDATA%\DbDTimer\config.json` (created on first run).
+The match database is `%APPDATA%\DbDTimer\dbdTimer.db`, logs are written to
+`%APPDATA%\DbDTimer\logs\app.log`.
+
+To adapt down detection to the real DBD log format, edit
+`DownPatternRegex` (and optionally `PlayerNamePatternRegex`) in `config.json`;
+all new log lines are visible in the Debug tab so the pattern can be verified
+against real lines without recompiling.
 
 ## Important limitations
 
