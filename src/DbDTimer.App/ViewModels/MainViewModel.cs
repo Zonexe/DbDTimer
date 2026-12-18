@@ -1,0 +1,330 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Threading;
+using System.Media;
+using DbDTimer.App.Common;
+using DbDTimer.Core.Formatting;
+using DbDTimer.Core.Models;
+using DbDTimer.Core.Repositories;
+using DbDTimer.Core.Services;
+using DbDTimer.Infrastructure.Configuration;
+using DbDTimer.Infrastructure.Detection;
+using DbDTimer.Infrastructure.Input;
+using DbDTimer.Infrastructure.Logging;
+using DbDTimer.Infrastructure.Startup;
+
+namespace DbDTimer.App.ViewModels;
+
+/// <summary>Drives the timer UI, match persistence, debug panel and hotkeys.</summary>
+public sealed class MainViewModel : ViewModelBase
+{
+    private const int MaxDebugLogLines = 200;
+
+    private readonly ITimerService _timer;
+    private readonly IMatchRepository _repository;
+    private readonly ManualDownDetector _manualDetector;
+    private readonly LogFileWatcher _logWatcher;
+    private readonly IDownDetector _downSource;
+    private readonly AppConfig _config;
+    private readonly AppConfigStore _configStore;
+    private readonly AppLogger _logger;
+    private readonly Dispatcher _dispatcher;
+
+    private readonly DispatcherTimer _uiTimer;
+    private DateTime _matchStartedAt;
+
+    public MainViewModel(
+        ITimerService timer,
+        IMatchRepository repository,
+        ManualDownDetector manualDetector,
+        LogFileWatcher logWatcher,
+        IDownDetector downSource,
+        AppConfig config,
+        AppConfigStore configStore,
+        AppLogger logger,
+        OverlayViewModel overlayViewModel)
+    {
+        _timer = timer;
+        _repository = repository;
+        _manualDetector = manualDetector;
+        _logWatcher = logWatcher;
+        _downSource = downSource;
+        _config = config;
+        _configStore = configStore;
+        _logger = logger;
+        Overlay = overlayViewModel;
+        _dispatcher = Dispatcher.CurrentDispatcher;
+
+        StartCommand = new RelayCommand(StartPauseToggle);
+        ResetCommand = new RelayCommand(ResetTimer);
+        StopCommand = new RelayCommand(StopTimer, () => _timer.State is TimerState.Running or TimerState.Paused);
+        SaveMatchCommand = new RelayCommand(SaveMatch, () => _timer.State is TimerState.Running or TimerState.Paused or TimerState.Stopped);
+        SimulateDownCommand = new RelayCommand(() => _manualDetector.TriggerDown("manual"));
+        ToggleOverlayCommand = new RelayCommand(ToggleOverlay);
+        RefreshHotkeysCommand = new RelayCommand(RefreshHotkeyStatus);
+
+        _timer.StateChanged += OnTimerStateChanged;
+        _timer.DownRecorded += OnDownRecorded;
+        // A single composite source (log + manual) keeps deduplication in one place.
+        downSource.DownDetected += OnDetectorDown;
+        _logWatcher.LogLineReceived += OnLogLine;
+
+        // UI refresh at 100 ms: smooth enough for centiseconds, cheap for the CPU.
+        _uiTimer = new DispatcherTimer(DispatcherPriority.Render)
+        {
+            Interval = TimeSpan.FromMilliseconds(100),
+        };
+        _uiTimer.Tick += (_, _) => RefreshTimerText();
+        _uiTimer.Start();
+
+        LogFilePathText = _logWatcher.LogFilePath;
+        WatcherStatusText = "остановлен";
+        // Starts all merged sources (log watcher + manual) and wires their handlers.
+        _downSource.StartWatching();
+        WatcherStatusText = "запущен";
+
+        RefreshHotkeyStatus();
+    }
+
+    public OverlayViewModel Overlay { get; }
+
+    public RelayCommand StartCommand { get; }
+    public RelayCommand ResetCommand { get; }
+    public RelayCommand StopCommand { get; }
+    public RelayCommand SaveMatchCommand { get; }
+    public RelayCommand SimulateDownCommand { get; }
+    public RelayCommand ToggleOverlayCommand { get; }
+    public RelayCommand RefreshHotkeysCommand { get; }
+
+    /// <summary>Raised when the overlay visibility should be toggled (App owns the window).</summary>
+    public event Action? OverlayToggleRequested;
+
+    /// <summary>Set by the App after the main window handle exists.</summary>
+    public GlobalHotkeyService? Hotkeys { get; set; }
+
+    private string _timerText = "00:00.00";
+    private string _firstDownText = "Первое падение: —";
+    private string _statusText = "Ожидание";
+    private string _hotkeyStatusText = "";
+    private string _lastDownText = "—";
+    private string _logFilePathText = "";
+    private string _watcherStatusText = "";
+    private bool _topmost;
+    private bool _autostart;
+
+    public string TimerText
+    {
+        get => _timerText;
+        set => SetField(ref _timerText, value);
+    }
+
+    public string FirstDownText
+    {
+        get => _firstDownText;
+        set => SetField(ref _firstDownText, value);
+    }
+
+    public string StatusText
+    {
+        get => _statusText;
+        set => SetField(ref _statusText, value);
+    }
+
+    public string HotkeyStatusText
+    {
+        get => _hotkeyStatusText;
+        set => SetField(ref _hotkeyStatusText, value);
+    }
+
+    public string LastDownText
+    {
+        get => _lastDownText;
+        set => SetField(ref _lastDownText, value);
+    }
+
+    public string LogFilePathText
+    {
+        get => _logFilePathText;
+        set => SetField(ref _logFilePathText, value);
+    }
+
+    public string WatcherStatusText
+    {
+        get => _watcherStatusText;
+        set => SetField(ref _watcherStatusText, value);
+    }
+
+    public bool Topmost
+    {
+        get => _topmost;
+        set
+        {
+            if (SetField(ref _topmost, value))
+            {
+                _config.MainWindowOnTop = value;
+                _configStore.Save(_config);
+                TopmostChanged?.Invoke(value);
+            }
+        }
+    }
+
+    public event Action<bool>? TopmostChanged;
+
+    public bool Autostart
+    {
+        get => _autostart;
+        set
+        {
+            if (SetField(ref _autostart, value))
+            {
+                try
+                {
+                    AutostartService.SetEnabled(value);
+                    _config.AutostartWithWindows = value;
+                    _configStore.Save(_config);
+                }
+                catch (Exception ex)
+                {
+                    _logger.Error("Autostart toggle failed", ex);
+                }
+            }
+        }
+    }
+
+    public ObservableCollection<LogLineInfo> DebugLogLines { get; } = new();
+
+    public void LoadSettings()
+    {
+        _topmost = _config.MainWindowOnTop;
+        OnPropertyChanged(nameof(Topmost));
+        _autostart = AutostartService.IsEnabled();
+        OnPropertyChanged(nameof(Autostart));
+    }
+
+    public void StartPauseToggle()
+    {
+        if (_timer.State == TimerState.Running)
+        {
+            _timer.Pause();
+            SystemSounds.Beep.Play();
+        }
+        else
+        {
+            if (_timer.State is TimerState.Idle or TimerState.Stopped)
+            {
+                _matchStartedAt = DateTime.UtcNow;
+            }
+
+            _timer.Start();
+            SystemSounds.Asterisk.Play();
+        }
+    }
+
+    public void ResetTimer()
+    {
+        _timer.Reset();
+        LastDownText = "—";
+    }
+
+    public void StopTimer()
+    {
+        _timer.Stop();
+        SystemSounds.Hand.Play();
+    }
+
+    public void SaveMatch()
+    {
+        if (_timer.State == TimerState.Idle)
+        {
+            return;
+        }
+
+        var record = new MatchRecord
+        {
+            StartedAt = _matchStartedAt == default ? DateTime.UtcNow : _matchStartedAt,
+            FirstDownAt = _timer.TimeToFirstDown is TimeSpan t ? _matchStartedAt.Add(t) : null,
+            TimeToFirstDownMs = _timer.TimeToFirstDown is TimeSpan ttd ? (long)ttd.TotalMilliseconds : null,
+        };
+
+        try
+        {
+            _repository.Add(record);
+            _logger.Info($"Match saved: timeToFirstDown={record.TimeToFirstDownMs} ms");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Failed to save match", ex);
+        }
+
+        _timer.Reset();
+    }
+
+    public void ToggleOverlay() => OverlayToggleRequested?.Invoke();
+
+    public void RefreshHotkeyStatus()
+    {
+        if (Hotkeys is null)
+        {
+            HotkeyStatusText = "Хоткеи не инициализированы";
+            return;
+        }
+
+        var lines = Hotkeys.Registrations.Select(r =>
+            $"id={r.Id} vk=0x{r.VirtualKey:X2} → {(r.Registered ? "зарегистрирован" : "ЗАНЯТ/ошибка")}");
+        HotkeyStatusText = Hotkeys.Registrations.Count == 0
+            ? "Хоткеи не зарегистрированы"
+            : string.Join(Environment.NewLine, lines);
+    }
+
+    private void OnTimerStateChanged(object? sender, EventArgs e)
+    {
+        RefreshTimerText();
+    }
+
+    private void OnDownRecorded(object? sender, DownEvent downEvent)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            LastDownText = $"{TimeFormatter.FormatElapsed(_timer.TimeToFirstDown ?? TimeSpan.Zero)} " +
+                           $"(источник: {downEvent.Source}" +
+                           $"{(downEvent.PlayerName is null ? "" : $", игрок: {downEvent.PlayerName}")})";
+            SystemSounds.Exclamation.Play();
+        });
+    }
+
+    private void OnDetectorDown(object? sender, DownEvent downEvent)
+    {
+        // Detectors fire on background threads; NotifyDown is lock-free enough
+        // for the timer, UI updates happen via DownRecorded/RefreshTimerText.
+        _timer.NotifyDown(downEvent);
+    }
+
+    private void OnLogLine(LogLineInfo info)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            DebugLogLines.Add(info);
+            while (DebugLogLines.Count > MaxDebugLogLines)
+            {
+                DebugLogLines.RemoveAt(0);
+            }
+        });
+    }
+
+    private void RefreshTimerText()
+    {
+        TimerText = TimeFormatter.FormatElapsed(_timer.Elapsed);
+        FirstDownText = _timer.TimeToFirstDown is TimeSpan t
+            ? $"Первое падение: {TimeFormatter.FormatElapsed(t)}"
+            : "Первое падение: —";
+        StatusText = _timer.State switch
+        {
+            TimerState.Running => "Таймер идёт",
+            TimerState.Paused => "Пауза",
+            TimerState.Stopped => "Матч остановлен — сохраните",
+            _ => "Ожидание",
+        };
+
+        Overlay.UpdateFrom(_timer.Elapsed, _timer.TimeToFirstDown, StatusText);
+    }
+}

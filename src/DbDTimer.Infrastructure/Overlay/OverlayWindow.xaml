@@ -10,20 +10,7 @@
         Topmost="True"
         SizeToContent="WidthAndHeight"
         Width="240">
-    <!-- Dark semi-transparent panel; Win32 styles (click-through, no focus,
-         no taskbar entry) are applied in code-behind on top of this. -->
-    <Border CornerRadius="10" Background="#CC0D0D0D" BorderBrush="#8B0000" BorderThickness="1"
-            Padding="14,10" Margin="8">
-        <StackPanel>
-            <TextBlock x:Name="TimerTextBlock" Text="00:00.00"
-                       FontFamily="Consolas" FontSize="30" FontWeight="Bold"
-                       Foreground="#F2F2F2" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="FirstDownTextBlock" Text="Первое падение: —"
-                       FontFamily="Consolas" FontSize="14"
-                       Foreground="#B22222" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-            <TextBlock x:Name="StatusTextBlock" Text="Ожидание"
-                       FontSize="11" Foreground="#9A9A9A"
-                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
-        </StackPanel>
-    </Border>
+    <!-- Content is injected by the App (OverlayView). Win32 styles
+         (click-through, no focus, no taskbar entry) are applied in code-behind. -->
+    <ContentControl x:Name="HostContent"/>
 </Window>

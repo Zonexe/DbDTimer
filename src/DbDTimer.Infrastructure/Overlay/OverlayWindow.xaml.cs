@@ -40,11 +40,6 @@ public partial class OverlayWindow : Window
             NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
     }
 
-    /// <summary>Updates the overlay content. Call from the UI thread only.</summary>
-    public void UpdateDisplay(string timerText, string firstDownText, string statusText)
-    {
-        TimerTextBlock.Text = timerText;
-        FirstDownTextBlock.Text = firstDownText;
-        StatusTextBlock.Text = statusText;
-    }
+    /// <summary>Host for overlay content injected by the App.</summary>
+    public System.Windows.Controls.ContentControl Host => HostContent;
 }
