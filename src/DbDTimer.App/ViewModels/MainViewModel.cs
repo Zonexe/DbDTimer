@@ -18,8 +18,8 @@ namespace DbDTimer.App.ViewModels;
 /// <summary>Drives the timer UI, match persistence, debug panel and hotkeys.</summary>
 public sealed class MainViewModel : ViewModelBase
 {
-private const int MaxDebugLogLines = 200;
-private const int MaxAppLogLines = 200;
+    private const int MaxDebugLogLines = 200;
+    private const int MaxAppLogLines = 200;
 
     private readonly ITimerService _timer;
     private readonly IMatchRepository _repository;
@@ -199,7 +199,7 @@ private const int MaxAppLogLines = 200;
         }
     }
 
-public sealed record AppLogRow(string Timestamp, string Level, string Message, bool IsWarning, bool IsError);
+    public sealed record AppLogRow(string Timestamp, string Level, string Message, bool IsWarning, bool IsError);
 
     public ObservableCollection<AppLogRow> AppLogLines { get; } = new();
 
@@ -213,43 +213,43 @@ public sealed record AppLogRow(string Timestamp, string Level, string Message, b
         OnPropertyChanged(nameof(Autostart));
     }
 
-public void StartPauseToggle()
- {
-     if (_timer.State == TimerState.Running)
-     {
-         _timer.Pause();
-         _logger.Info($"Таймер поставлен на паузу ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
-         SystemSounds.Beep.Play();
-     }
-     else
-     {
-         bool isFreshMatch = _timer.State is TimerState.Idle or TimerState.Stopped;
-         if (isFreshMatch)
-         {
-             _matchStartedAt = DateTime.UtcNow;
-         }
+    public void StartPauseToggle()
+    {
+        if (_timer.State == TimerState.Running)
+        {
+            _timer.Pause();
+            _logger.Info($"Таймер поставлен на паузу ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
+            SystemSounds.Beep.Play();
+        }
+        else
+        {
+            bool isFreshMatch = _timer.State is TimerState.Idle or TimerState.Stopped;
+            if (isFreshMatch)
+            {
+                _matchStartedAt = DateTime.UtcNow;
+            }
 
-         _timer.Start();
-         _logger.Info(isFreshMatch
-             ? "Таймер запущен (новый матч)"
-             : $"Таймер продолжен ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
-         SystemSounds.Asterisk.Play();
-     }
- }
+            _timer.Start();
+            _logger.Info(isFreshMatch
+                ? "Таймер запущен (новый матч)"
+                : $"Таймер продолжен ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
+            SystemSounds.Asterisk.Play();
+        }
+    }
 
-public void ResetTimer()
- {
-     _timer.Reset();
-     LastDownText = "—";
-     _logger.Info("Таймер сброшен");
- }
+    public void ResetTimer()
+    {
+        _timer.Reset();
+        LastDownText = "—";
+        _logger.Info("Таймер сброшен");
+    }
 
-public void StopTimer()
- {
-     _timer.Stop();
-     _logger.Info($"Матч остановлен ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
-     SystemSounds.Hand.Play();
- }
+    public void StopTimer()
+    {
+        _timer.Stop();
+        _logger.Info($"Матч остановлен ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
+        SystemSounds.Hand.Play();
+    }
 
     public void SaveMatch()
     {
@@ -268,12 +268,12 @@ public void StopTimer()
         try
         {
             _repository.Add(record);
-_logger.Info($"Матч сохранён: время до первого падения = {TimeFormatter.FormatMillisecondsOrNull(record.TimeToFirstDownMs)}");
-   }
-   catch (Exception ex)
-   {
-       _logger.Error("Не удалось сохранить матч", ex);
-   }
+            _logger.Info($"Матч сохранён: время до первого падения = {TimeFormatter.FormatMillisecondsOrNull(record.TimeToFirstDownMs)}");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Не удалось сохранить матч", ex);
+        }
 
         _timer.Reset();
     }
@@ -304,9 +304,9 @@ _logger.Info($"Матч сохранён: время до первого пад�
     {
         _dispatcher.BeginInvoke(() =>
         {
-LastDownText = $"{TimeFormatter.FormatElapsed(_timer.TimeToFirstDown ?? TimeSpan.Zero)} " +
-                           $"(источник: {downEvent.Source}" +
-                           $"{(downEvent.PlayerName is null ? "" : $", игрок: {downEvent.PlayerName}")})";
+            LastDownText = $"{TimeFormatter.FormatElapsed(_timer.TimeToFirstDown ?? TimeSpan.Zero)} " +
+                                       $"(источник: {downEvent.Source}" +
+                                       $"{(downEvent.PlayerName is null ? "" : $", игрок: {downEvent.PlayerName}")})";
             _logger.Info($"Зафиксировано первое падение: {LastDownText}");
             SystemSounds.Exclamation.Play();
         });
