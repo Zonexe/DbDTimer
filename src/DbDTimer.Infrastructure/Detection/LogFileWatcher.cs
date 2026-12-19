@@ -69,7 +69,13 @@ public sealed class LogFileWatcher : IDownDetector
 
     public string LogFilePath { get; set; } = DefaultLogPath;
 
-    public bool IsWatching { get; private set; }
+public bool IsWatching { get; private set; }
+
+    /// <summary>True, если в логе игры обнаружены бинарные/зашифрованные данные.</summary>
+    public bool IsBinaryDetected { get; private set; }
+
+    /// <summary>Вызывается при смене состояния детекции бинарного/зашифрованного лога.</summary>
+    public event Action<bool>? BinaryDetectedChanged;
 
     public void StartWatching()
     {
@@ -91,19 +97,19 @@ public sealed class LogFileWatcher : IDownDetector
                     _watcher.Renamed += (_, _) => SafeProcessNewContent();
                     _watcher.EnableRaisingEvents = true;
                 }
-                else
+else
                 {
-                    _logger.Warn($"Log directory not found yet: {directory}. Polling only.");
+                    _logger.Warn($"Папка логов игры пока не найдена: {directory}. Используется только опрос по таймеру.");
                 }
 
                 _pollTimer = new System.Threading.Timer(
                     _ => SafeProcessNewContent(), null, PollInterval, PollInterval);
                 IsWatching = true;
-                _logger.Info($"LogFileWatcher started: {LogFilePath}");
+                _logger.Info($"Наблюдение за логом игры запущено: {LogFilePath}");
             }
             catch (Exception ex)
             {
-                _logger.Error("Failed to start log watcher", ex);
+                _logger.Error("Не удалось запустить наблюдение за логом игры", ex);
             }
         }
     }
@@ -130,7 +136,7 @@ public sealed class LogFileWatcher : IDownDetector
         }
     }
 
-    private void SafeProcessNewContent()
+private void SafeProcessNewContent()
     {
         try
         {
@@ -138,13 +144,15 @@ public sealed class LogFileWatcher : IDownDetector
         }
         catch (Exception ex)
         {
-            _logger.Error("Error processing log file", ex);
+            _logger.Error("Ошибка обработки файла лога игры", ex);
             CloseStream();
         }
     }
 
-    private void ProcessNewContent()
+private void ProcessNewContent()
     {
+        bool? binaryStateChanged = null;
+
         lock (_lock)
         {
             if (_disposed || !File.Exists(LogFilePath))
@@ -160,30 +168,121 @@ public sealed class LogFileWatcher : IDownDetector
             }
             catch (IOException)
             {
-                return; // file busy; retry on next tick
+                return; // файл занят; повторим на следующем тике
             }
 
             if (_stream is null || length < _position)
             {
-                // First open, or the file was rotated/truncated: restart from the
-                // end so old history is not replayed as new events.
+                // Первое открытие или ротация/пересоздание файла: ставим позицию в конец,
+                // чтобы не проигрывать старую историю как новые события.
                 CloseStream();
                 _stream = new FileStream(LogFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+                if (IsBinaryDetected)
+                {
+                    IsBinaryDetected = false;
+                    binaryStateChanged = false;
+                }
+
+                // Проверяем первые 256 байт, чтобы сразу распознать зашифрованный/бинарный лог.
+                if (length > 0)
+                {
+                    var headerSample = new byte[(int)Math.Min(length, 256)];
+                    int headerRead = _stream.Read(headerSample, 0, headerSample.Length);
+                    if (LooksLikeBinary(headerSample, headerRead))
+                    {
+                        IsBinaryDetected = true;
+                        binaryStateChanged = true;
+                    }
+                }
+
                 _position = _stream.Seek(0, SeekOrigin.End);
             }
 
-            if (length == _position)
+            if (_stream is not null && length > _position)
             {
-                return;
+                if (IsBinaryDetected)
+                {
+                    _position = length;
+                }
+                else
+                {
+                    _stream.Seek(_position, SeekOrigin.Begin);
+                    var buffer = new byte[length - _position];
+                    int read = _stream.Read(buffer, 0, buffer.Length);
+                    _position += read;
+
+                    if (LooksLikeBinary(buffer, read))
+                    {
+                        IsBinaryDetected = true;
+                        binaryStateChanged = true;
+                    }
+                    else
+                    {
+                        ProcessText(Encoding.UTF8.GetString(buffer, 0, read));
+                    }
+                }
+            }
+        }
+
+        if (binaryStateChanged is bool isBinary)
+        {
+            if (isBinary)
+            {
+                _logger.Warn("Лог игры DeadByDaylight.log зашифрован или бинарный — чтение строк приостановлено.");
+            }
+            else
+            {
+                _logger.Info("Файл лога игры пересоздан — повторная проверка формата.");
             }
 
-            _stream.Seek(_position, SeekOrigin.Begin);
-            var buffer = new byte[length - _position];
-            int read = _stream.Read(buffer, 0, buffer.Length);
-            _position += read;
-
-            ProcessText(Encoding.UTF8.GetString(buffer, 0, read));
+            BinaryDetectedChanged?.Invoke(isBinary);
         }
+    }
+
+    private static bool LooksLikeBinary(byte[] buffer, int count)
+    {
+        if (count == 0)
+        {
+            return false;
+        }
+
+        int controlBytes = 0;
+        int highBytes = 0;
+        for (int i = 0; i < count; i++)
+        {
+            byte b = buffer[i];
+            if (b == 0x00)
+            {
+                return true;
+            }
+
+            if (b < 0x09 || b is 0x0B or 0x0C || (b >= 0x0E && b <= 0x1F))
+            {
+                controlBytes++;
+            }
+            else if (b >= 0x80)
+            {
+                highBytes++;
+            }
+        }
+
+        if (controlBytes * 10 > count)
+        {
+            return true;
+        }
+
+        if (highBytes > 0)
+        {
+            var sample = Encoding.UTF8.GetString(buffer, 0, Math.Min(count, 512));
+            int replacementCount = sample.Count(c => c == '\uFFFD');
+            if (replacementCount >= 2 && replacementCount * 10 >= sample.Length)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void ProcessText(string text)
@@ -263,7 +362,7 @@ public sealed class LogFileWatcher : IDownDetector
         catch (ArgumentException)
         {
             // Invalid user-supplied regex: log once per line batch instead of crashing.
-            _logger.Warn($"Regex error while matching log line: {_config.DownPatternRegex}");
+            _logger.Warn($"Ошибка в регулярном выражении для поиска падения: {_config.DownPatternRegex}");
             isMatch = false;
         }
 

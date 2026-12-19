@@ -93,12 +93,12 @@
                         </TextBlock>
                     </StackPanel>
 
-                    <DataGrid Grid.Row="2" ItemsSource="{Binding DebugLogLines}"
-                              RowStyle="{StaticResource LogLineRowStyle}">
+<DataGrid Grid.Row="2" ItemsSource="{Binding AppLogLines}"
+                              RowStyle="{StaticResource AppLogRowStyle}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Время" Binding="{Binding ReceivedAtUtc}" Width="120"/>
-                            <DataGridTextColumn Header="Строка лога DBD" Binding="{Binding Line}" Width="*"/>
-                            <DataGridTextColumn Header="Совпадение" Binding="{Binding IsMatch}" Width="90"/>
+                            <DataGridTextColumn Header="Время" Binding="{Binding Timestamp}" Width="95"/>
+                            <DataGridTextColumn Header="Уровень" Binding="{Binding Level}" Width="85"/>
+                            <DataGridTextColumn Header="Лог приложения" Binding="{Binding Message}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>

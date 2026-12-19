@@ -18,7 +18,8 @@ namespace DbDTimer.App.ViewModels;
 /// <summary>Drives the timer UI, match persistence, debug panel and hotkeys.</summary>
 public sealed class MainViewModel : ViewModelBase
 {
-    private const int MaxDebugLogLines = 200;
+private const int MaxDebugLogLines = 200;
+private const int MaxAppLogLines = 200;
 
     private readonly ITimerService _timer;
     private readonly IMatchRepository _repository;
@@ -68,6 +69,13 @@ public sealed class MainViewModel : ViewModelBase
         // A single composite source (log + manual) keeps deduplication in one place.
         downSource.DownDetected += OnDetectorDown;
         _logWatcher.LogLineReceived += OnLogLine;
+        _logWatcher.BinaryDetectedChanged += OnBinaryDetectedChanged;
+
+        foreach (var entry in _logger.GetRecentEntries())
+        {
+            AddAppLogRow(entry);
+        }
+        _logger.LogWritten += OnAppLogWritten;
 
         // UI refresh at 100 ms: smooth enough for centiseconds, cheap for the CPU.
         _uiTimer = new DispatcherTimer(DispatcherPriority.Render)
@@ -191,6 +199,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+public sealed record AppLogRow(string Timestamp, string Level, string Message, bool IsWarning, bool IsError);
+
+    public ObservableCollection<AppLogRow> AppLogLines { get; } = new();
+
     public ObservableCollection<LogLineInfo> DebugLogLines { get; } = new();
 
     public void LoadSettings()
@@ -201,36 +213,43 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(Autostart));
     }
 
-    public void StartPauseToggle()
-    {
-        if (_timer.State == TimerState.Running)
-        {
-            _timer.Pause();
-            SystemSounds.Beep.Play();
-        }
-        else
-        {
-            if (_timer.State is TimerState.Idle or TimerState.Stopped)
-            {
-                _matchStartedAt = DateTime.UtcNow;
-            }
+public void StartPauseToggle()
+ {
+     if (_timer.State == TimerState.Running)
+     {
+         _timer.Pause();
+         _logger.Info($"Таймер поставлен на паузу ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
+         SystemSounds.Beep.Play();
+     }
+     else
+     {
+         bool isFreshMatch = _timer.State is TimerState.Idle or TimerState.Stopped;
+         if (isFreshMatch)
+         {
+             _matchStartedAt = DateTime.UtcNow;
+         }
 
-            _timer.Start();
-            SystemSounds.Asterisk.Play();
-        }
-    }
+         _timer.Start();
+         _logger.Info(isFreshMatch
+             ? "Таймер запущен (новый матч)"
+             : $"Таймер продолжен ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
+         SystemSounds.Asterisk.Play();
+     }
+ }
 
-    public void ResetTimer()
-    {
-        _timer.Reset();
-        LastDownText = "—";
-    }
+public void ResetTimer()
+ {
+     _timer.Reset();
+     LastDownText = "—";
+     _logger.Info("Таймер сброшен");
+ }
 
-    public void StopTimer()
-    {
-        _timer.Stop();
-        SystemSounds.Hand.Play();
-    }
+public void StopTimer()
+ {
+     _timer.Stop();
+     _logger.Info($"Матч остановлен ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
+     SystemSounds.Hand.Play();
+ }
 
     public void SaveMatch()
     {
@@ -249,12 +268,12 @@ public sealed class MainViewModel : ViewModelBase
         try
         {
             _repository.Add(record);
-            _logger.Info($"Match saved: timeToFirstDown={record.TimeToFirstDownMs} ms");
-        }
-        catch (Exception ex)
-        {
-            _logger.Error("Failed to save match", ex);
-        }
+_logger.Info($"Матч сохранён: время до первого падения = {TimeFormatter.FormatMillisecondsOrNull(record.TimeToFirstDownMs)}");
+   }
+   catch (Exception ex)
+   {
+       _logger.Error("Не удалось сохранить матч", ex);
+   }
 
         _timer.Reset();
     }
@@ -285,9 +304,10 @@ public sealed class MainViewModel : ViewModelBase
     {
         _dispatcher.BeginInvoke(() =>
         {
-            LastDownText = $"{TimeFormatter.FormatElapsed(_timer.TimeToFirstDown ?? TimeSpan.Zero)} " +
+LastDownText = $"{TimeFormatter.FormatElapsed(_timer.TimeToFirstDown ?? TimeSpan.Zero)} " +
                            $"(источник: {downEvent.Source}" +
                            $"{(downEvent.PlayerName is null ? "" : $", игрок: {downEvent.PlayerName}")})";
+            _logger.Info($"Зафиксировано первое падение: {LastDownText}");
             SystemSounds.Exclamation.Play();
         });
     }
@@ -310,6 +330,46 @@ public sealed class MainViewModel : ViewModelBase
             }
         });
     }
+    //-----------------------------------------------------------------------------------------------------------------------------------------
+    private void OnBinaryDetectedChanged(bool isBinary)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            WatcherStatusText = isBinary
+                ? "запущен (файл лога игры зашифрован/бинарный — чтение приостановлено)"
+                : "запущен";
+        });
+    }
+
+    private void OnAppLogWritten(AppLogEntry entry)
+    {
+        _dispatcher.BeginInvoke(() => AddAppLogRow(entry));
+    }
+
+    private void AddAppLogRow(AppLogEntry entry)
+    {
+        AppLogLines.Add(new AppLogRow(
+            entry.Timestamp.ToString("HH:mm:ss.fff"),
+            FormatLogLevel(entry.Level),
+            entry.Message,
+            entry.Level == LogLevel.Warn,
+            entry.Level == LogLevel.Error));
+
+        while (AppLogLines.Count > MaxAppLogLines)
+        {
+            AppLogLines.RemoveAt(0);
+        }
+    }
+
+    private static string FormatLogLevel(LogLevel level) => level switch
+    {
+        LogLevel.Debug => "Отладка",
+        LogLevel.Info => "Инфо",
+        LogLevel.Warn => "Предупр.",
+        LogLevel.Error => "Ошибка",
+        _ => level.ToString(),
+    };
+    //-----------------------------------------------------------------------------------------------------------------------------------------
 
     private void RefreshTimerText()
     {
