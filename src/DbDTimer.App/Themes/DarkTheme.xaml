@@ -94,6 +94,18 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Строки лога приложения: предупреждения — тёмно-янтарный, ошибки — бордовый. -->
+    <Style x:Key="AppLogRowStyle" TargetType="DataGridRow">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                <Setter Property="Background" Value="#3A2A0D"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsError}" Value="True">
+                <Setter Property="Background" Value="#3A0D0D"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <Style TargetType="DataGrid">
         <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
