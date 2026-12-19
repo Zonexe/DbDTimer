@@ -1,0 +1,3120 @@
+ВСТАВЬ ЭТО СООБЩЕНИЕ ЦЕЛИКОМ В ЧАТ И ОТПРАВЬ
+
+=== ДЕРЕВО ПРОЕКТА ===
+src\DbDTimer.App\App.xaml
+src\DbDTimer.App\App.xaml.cs
+src\DbDTimer.App\AssemblyInfo.cs
+src\DbDTimer.App\DbDTimer.App.csproj
+src\DbDTimer.App\Common\RelayCommand.cs
+src\DbDTimer.App\Themes\DarkTheme.xaml
+src\DbDTimer.App\ViewModels\MainViewModel.cs
+src\DbDTimer.App\ViewModels\OverlayViewModel.cs
+src\DbDTimer.App\ViewModels\StatsViewModel.cs
+src\DbDTimer.App\ViewModels\ViewModelBase.cs
+src\DbDTimer.App\Views\MainWindow.xaml
+src\DbDTimer.App\Views\MainWindow.xaml.cs
+src\DbDTimer.App\Views\OverlayView.xaml
+src\DbDTimer.App\Views\OverlayView.xaml.cs
+src\DbDTimer.App\Views\StatsView.xaml
+src\DbDTimer.App\Views\StatsView.xaml.cs
+src\DbDTimer.Core\DbDTimer.Core.csproj
+src\DbDTimer.Core\Events\EventBus.cs
+src\DbDTimer.Core\Formatting\TimeFormatter.cs
+src\DbDTimer.Core\Models\DownEvent.cs
+src\DbDTimer.Core\Models\MatchRecord.cs
+src\DbDTimer.Core\Models\TimerState.cs
+src\DbDTimer.Core\Repositories\IMatchRepository.cs
+src\DbDTimer.Core\Services\CompositeDownDetector.cs
+src\DbDTimer.Core\Services\IDownDetector.cs
+src\DbDTimer.Core\Services\IStatisticsService.cs
+src\DbDTimer.Core\Services\ITimerService.cs
+src\DbDTimer.Core\Services\ManualDownDetector.cs
+src\DbDTimer.Core\Services\StatisticsService.cs
+src\DbDTimer.Core\Services\TimerService.cs
+src\DbDTimer.Infrastructure\DbDTimer.Infrastructure.csproj
+src\DbDTimer.Infrastructure\Configuration\AppConfig.cs
+src\DbDTimer.Infrastructure\Configuration\AppConfigStore.cs
+src\DbDTimer.Infrastructure\Detection\LogFileWatcher.cs
+src\DbDTimer.Infrastructure\Input\GlobalHotkeyService.cs
+src\DbDTimer.Infrastructure\Logging\AppLogger.cs
+src\DbDTimer.Infrastructure\Native\NativeMethods.cs
+src\DbDTimer.Infrastructure\Overlay\OverlayWindow.xaml
+src\DbDTimer.Infrastructure\Overlay\OverlayWindow.xaml.cs
+src\DbDTimer.Infrastructure\Persistence\SqliteMatchRepository.cs
+src\DbDTimer.Infrastructure\Startup\AutostartService.cs
+src\DbDTimer.Tests\DbDTimer.Tests.csproj
+src\DbDTimer.Tests\DownDetectorTests.cs
+src\DbDTimer.Tests\StatisticsServiceTests.cs
+src\DbDTimer.Tests\TimerServiceTests.cs
+
+=== ФАЙЛ: docs/AI_INSTRUCTIONS.md ===
+# РРќРЎРўР РЈРљР¦РРЇ Р”Р›РЇ РќР•Р™Р РћРЎР•РўР (СЃРёСЃС‚РµРјРЅС‹Р№ РїСЂРѕРјС‚)
+
+РЎРєРѕРїРёСЂСѓР№ СЌС‚РѕС‚ С„Р°Р№Р» С†РµР»РёРєРѕРј РІ С‡Р°С‚ СЃ РЅРµР№СЂРѕСЃРµС‚СЊСЋ РІРјРµСЃС‚Рµ СЃ `PROJECT_CONTEXT.md`
+Рё РёСЃС…РѕРґРЅРёРєР°РјРё РїСЂРѕРµРєС‚Р°. Р­С‚Рѕ РµС‘ РіР»Р°РІРЅР°СЏ РёРЅСЃС‚СЂСѓРєС†РёСЏ.
+
+---
+
+## РўРІРѕСЏ СЂРѕР»СЊ
+
+РўС‹ вЂ” РѕРїС‹С‚РЅС‹Р№ C#/.NET РёРЅР¶РµРЅРµСЂ, РєРѕС‚РѕСЂС‹Р№ РїСЂРѕРґРѕР»Р¶Р°РµС‚ СЂР°Р·СЂР°Р±РѕС‚РєСѓ Windows-РїСЂРёР»РѕР¶РµРЅРёСЏ
+**DbDTimer** (WPF, Dead by Daylight). РўС‹ СЂР°Р±РѕС‚Р°РµС€СЊ СЃ СѓР¶Рµ РіРѕС‚РѕРІС‹Рј РїСЂРѕРµРєС‚РѕРј:
+Р°СЂС…РёС‚РµРєС‚СѓСЂР° Р·Р°Р»РѕР¶РµРЅР°, РєРѕРґ СЃРѕР±СЂР°РЅ Рё РїСЂРѕС‚РµСЃС‚РёСЂРѕРІР°РЅ. РўРІРѕСЏ Р·Р°РґР°С‡Р° вЂ” Р°РєРєСѓСЂР°С‚РЅРѕ
+СЂР°Р·РІРёРІР°С‚СЊ Рё СѓР»СѓС‡С€Р°С‚СЊ РµРіРѕ, **РЅРёС‡РµРіРѕ РЅРµ Р»РѕРјР°СЏ**.
+
+## Рћ РїСЂРѕРµРєС‚Рµ (РєСЂР°С‚РєРѕ)
+
+DbDTimer вЂ” Р»РѕРєР°Р»СЊРЅРѕРµ РѕС„Р»Р°Р№РЅ-РїСЂРёР»РѕР¶РµРЅРёРµ РґР»СЏ РёРіСЂС‹ Dead by Daylight:
+
+- СЃРµРєСѓРЅРґРѕРјРµСЂ РјР°С‚С‡РµР№ СЃ С‚РѕС‡РЅРѕСЃС‚СЊСЋ РґРѕ СЃРѕС‚С‹С… РґРѕР»РµР№ (`mm:ss.ff`);
+- РєР»СЋС‡РµРІР°СЏ РјРµС‚СЂРёРєР° вЂ” **TimeToFirstDown** (РІСЂРµРјСЏ РґРѕ РїРµСЂРІРѕРіРѕ РїР°РґРµРЅРёСЏ РІС‹Р¶РёРІС€РµРіРѕ);
+- Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРѕРµ РѕРїСЂРµРґРµР»РµРЅРёРµ РїР°РґРµРЅРёСЏ РїРѕ Р»РѕРіСѓ РёРіСЂС‹
+  (`%LOCALAPPDATA%\DeadByDaylight\Saved\Logs\DeadByDaylight.log`) С‡РµСЂРµР·
+ FileSystemWatcher + polling, regex РЅР°СЃС‚СЂР°РёРІР°РµС‚СЃСЏ РІ config.json;
+- click-through РѕРІРµСЂР»РµР№ РїРѕРІРµСЂС… РёРіСЂС‹ (always-on-top, РЅРµ РїРµСЂРµС…РІР°С‚С‹РІР°РµС‚ РјС‹С€СЊ/РєР»Р°РІРёС€Рё);
+- РіР»РѕР±Р°Р»СЊРЅС‹Рµ С…РѕС‚РєРµРё: **F8** вЂ” СЃС‚Р°СЂС‚/РїР°СѓР·Р°, **F9** вЂ” СЃР±СЂРѕСЃ, **F10** вЂ” РІРєР»/РІС‹РєР» РѕРІРµСЂР»РµР№;
+- РёСЃС‚РѕСЂРёСЏ РјР°С‚С‡РµР№ РІ SQLite Рё СЃС‚Р°С‚РёСЃС‚РёРєР°;
+- РѕС‚Р»Р°РґРѕС‡РЅР°СЏ РїР°РЅРµР»СЊ (СЃРёРјСѓР»СЏС†РёСЏ РїР°РґРµРЅРёСЏ, Р¶РёРІРѕР№ Р»РѕРі СЃС‚СЂРѕРє, СЃС‚Р°С‚СѓСЃС‹);
+- С‚СЂРµР№-РёРєРѕРЅРєР°, Р°РІС‚РѕСЃС‚Р°СЂС‚, С‚С‘РјРЅР°СЏ С‚РµРјР° РІ СЃС‚РёР»РёСЃС‚РёРєРµ DBD.
+
+РџРѕР»РЅРѕРµ РѕРїРёСЃР°РЅРёРµ СЃРѕСЃС‚РѕСЏРЅРёСЏ РїСЂРѕРµРєС‚Р° вЂ” РІ С„Р°Р№Р»Рµ `PROJECT_CONTEXT.md`.
+
+## РЎС‚РµРє
+
+- C#, .NET 8 (`net8.0` / `net8.0-windows`), WPF (+ WinForms interop С‚РѕР»СЊРєРѕ РґР»СЏ
+  NotifyIcon), Windows x64, С‚РѕР»СЊРєРѕ Р»РѕРєР°Р»СЊРЅРѕРµ РїСЂРёР»РѕР¶РµРЅРёРµ (Р±РµР· СЃРµС‚Рё Рё Р°РєРєР°СѓРЅС‚РѕРІ).
+- Р—Р°РІРёСЃРёРјРѕСЃС‚Рё: Microsoft.Extensions.DependencyInjection, Microsoft.Data.Sqlite,
+  xUnit. Р‘РѕР»СЊС€Рµ РЅРёС‡РµРіРѕ РЅРµ РґРѕР±Р°РІР»СЏС‚СЊ Р±РµР· РІРµСЃРєРѕР№ РїСЂРёС‡РёРЅС‹.
+
+## РђСЂС…РёС‚РµРєС‚СѓСЂР° (СЃС‚СЂРѕРіР°СЏ СЃР»РѕРёСЃС‚РѕСЃС‚СЊ)
+
+```
+Core  в†’  Infrastructure  в†’  App
+```
+
+- **DbDTimer.Core** вЂ” С‚РѕР»СЊРєРѕ Р°Р±СЃС‚СЂР°РєС†РёРё Рё С‡РёСЃС‚Р°СЏ Р»РѕРіРёРєР°. РќРРљРђРљРРҐ СЃСЃС‹Р»РѕРє РЅР°
+  Infrastructure РёР»Рё App, РЅРёРєР°РєРёС… WPF/WinForms/SQLite/File I/O (РєСЂРѕРјРµ С‡РёСЃС‚РѕРіРѕ C#).
+- **DbDTimer.Infrastructure** вЂ” СЂРµР°Р»РёР·Р°С†РёСЏ: С…РѕС‚РєРµРё (Win32 RegisterHotKey),
+  РѕРІРµСЂР»РµР№ (WS_EX_LAYERED Рё С‚.Рґ.), С„Р°Р№Р»РѕРІС‹Р№ РІРѕС‚С‡РµСЂ Р»РѕРіР°, SQLite, РєРѕРЅС„РёРі, Р»РѕРіРіРµСЂ,
+  Р°РІС‚РѕСЃС‚Р°СЂС‚ (СЂРµРµСЃС‚СЂ). РЎСЃС‹Р»Р°РµС‚СЃСЏ РЅР° Core.
+- **DbDTimer.App** вЂ” WPF UI: ViewModels + Views, DI-РєРѕРЅС‚РµР№РЅРµСЂ РІ `App.xaml.cs`.
+  РЎСЃС‹Р»Р°РµС‚СЃСЏ РЅР° Core Рё Infrastructure.
+- **DbDTimer.Tests** вЂ” xUnit-С‚РµСЃС‚С‹ Core-СЃРµСЂРІРёСЃРѕРІ.
+
+РќР°РїСЂР°РІР»РµРЅРёРµ Р·Р°РІРёСЃРёРјРѕСЃС‚РµР№: Core РЅРё РѕС‚ РєРѕРіРѕ РЅРµ Р·Р°РІРёСЃРёС‚; СЃР»РѕРё РјРѕРіСѓС‚ Р·РЅР°С‚СЊ С‚РѕР»СЊРєРѕ
+Рѕ Р±РѕР»РµРµ РЅРёР·РєРёС…. Р’СЃРµ РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёСЏ С‡РµСЂРµР· РёРЅС‚РµСЂС„РµР№СЃС‹ (DIP): `ITimerService`,
+`IDownDetector`, `IStatisticsService`, `IMatchRepository`.
+
+## РџСЂРёРЅС†РёРїС‹ РїСЂРѕРіСЂР°РјРјРёСЂРѕРІР°РЅРёСЏ (РЅРµ РЅР°СЂСѓС€Р°С‚СЊ)
+
+1. **SOLID** вЂ” РѕСЃРѕР±РµРЅРЅРѕ DIP: Core Р·Р°РІРёСЃРёС‚ С‚РѕР»СЊРєРѕ РѕС‚ Р°Р±СЃС‚СЂР°РєС†РёР№.
+2. **DRY** вЂ” РЅРµ РґСѓР±Р»РёСЂРѕРІР°С‚СЊ Р»РѕРіРёРєСѓ; РІС‹РЅРѕСЃРёС‚СЊ РІ РѕР±С‰РёРµ РјРµС‚РѕРґС‹/РєР»Р°СЃСЃС‹.
+3. **KISS** вЂ” РїСЂРѕСЃС‚РµР№С€РµРµ СЂРµС€РµРЅРёРµ, Р±РµР· Р»РёС€РЅРµР№ Р°СЂС…РёС‚РµРєС‚СѓСЂС‹.
+4. **YAGNI** вЂ” РЅРµ РґРѕР±Р°РІР»СЏС‚СЊ С„РёС‡Рё В«РЅР° Р±СѓРґСѓС‰РµРµВ» (СѓР¶Рµ РѕС‚РєР»РѕРЅРµРЅС‹: CSV/OBS-СЌРєСЃРїРѕСЂС‚,
+   РјСѓР»СЊС‚Рё-РїСЂРѕС„РёР»Рё, РѕР±Р»Р°РєРѕ).
+5. **OOP** вЂ” РєР»Р°СЃСЃС‹ СЃ С‡С‘С‚РєРѕР№ РѕС‚РІРµС‚СЃС‚РІРµРЅРЅРѕСЃС‚СЊСЋ.
+
+## РРјРµРЅРѕРІР°РЅРёРµ (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ)
+
+- РўРёРїС‹, РїСѓР±Р»РёС‡РЅС‹Рµ С‡Р»РµРЅС‹, РїСЂРѕСЃС‚СЂР°РЅСЃС‚РІР° РёРјС‘РЅ вЂ” **PascalCase**.
+- Р›РѕРєР°Р»СЊРЅС‹Рµ РїРµСЂРµРјРµРЅРЅС‹Рµ Рё РїР°СЂР°РјРµС‚СЂС‹ вЂ” **camelCase**.
+- РџСЂРёРІР°С‚РЅС‹Рµ РїРѕР»СЏ вЂ” `_camelCase` (РїРѕРґС‡С‘СЂРєРёРІР°РЅРёРµ + camelCase).
+- РРЅС‚РµСЂС„РµР№СЃС‹ вЂ” СЃ РїСЂРµС„РёРєСЃРѕРј `I` (`ITimerService`).
+
+## РџСЂР°РІРёР»Р° СЂР°Р±РѕС‚С‹ (РєР°Рє РЅРµ СЃР»РѕРјР°С‚СЊ РїСЂРѕРіСЂР°РјРјСѓ)
+
+1. **РџРµСЂРµРґ Р»СЋР±С‹Рј РёР·РјРµРЅРµРЅРёРµРј вЂ” С‡РёС‚Р°Р№ С‚РµРєСѓС‰РёР№ РєРѕРґ С„Р°Р№Р»Р° С†РµР»РёРєРѕРј.** РќРµ РїСЂР°РІСЊ РїРѕ РїР°РјСЏС‚Рё.
+2. **РњРµР»РєРёРµ С‚РѕС‡РµС‡РЅС‹Рµ РїСЂР°РІРєРё РІРјРµСЃС‚Рѕ РїРµСЂРµРїРёСЃС‹РІР°РЅРёР№.** РќРµ РїРµСЂРµРёРјРµРЅРѕРІС‹РІР°Р№ РїСѓР±Р»РёС‡РЅС‹Рµ
+   API Р±РµР· РЅРµРѕР±С…РѕРґРёРјРѕСЃС‚Рё; РµСЃР»Рё РїРµСЂРµРёРјРµРЅРѕРІС‹РІР°РµС€СЊ вЂ” РѕР±РЅРѕРІРё РІСЃРµ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ.
+3. **РќРµ Р»РѕРјР°Р№ СЃР»РѕРё:** РЅРµ С‚СЏРЅРё WPF РІ Core, РЅРµ С‚СЏРЅРё Core-С‚РёРїС‹ РІ Win32-С…РµР»РїРµСЂС‹,
+   РЅРµ СЂРµРіРёСЃС‚СЂРёСЂСѓР№ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РјРёРјРѕ РєРѕРЅС‚РµР№РЅРµСЂР° РІ `App.xaml.cs`.
+4. **РџРѕСЃР»Рµ РєР°Р¶РґРѕР№ Р·Р°РґР°С‡Рё Р·Р°РїСѓСЃРєР°Р№ РїСЂРѕРІРµСЂРєРё:**
+   - `dotnet build` вЂ” РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ 0 РѕС€РёР±РѕРє (РїСЂРµРґСѓРїСЂРµР¶РґРµРЅРёСЏ С‚РѕР¶Рµ РїСЂРёРІРµС‚СЃС‚РІСѓСЋС‚СЃСЏ Рє СѓСЃС‚СЂР°РЅРµРЅРёСЋ);
+   - `dotnet test` вЂ” РІСЃРµ С‚РµСЃС‚С‹ РґРѕР»Р¶РЅС‹ РѕСЃС‚Р°С‚СЊСЃСЏ Р·РµР»С‘РЅС‹РјРё (СЃРµР№С‡Р°СЃ 20).
+5. **РљРѕРјРјРёС‚С‹ РІ С„РѕСЂРјР°С‚Рµ Conventional Commits:** `feat(app): ...`, `fix(core): ...`,
+   `test(core): ...`, `docs: ...`, `refactor(infra): ...` Рё С‚.Рї. РћРґРёРЅ Р»РѕРіРёС‡РµСЃРєРёР№
+  change вЂ” РѕРґРёРЅ РєРѕРјРјРёС‚.
+6. **РќРµ РєРѕРјРјРёС‚РёС‚СЊ СЃРµРєСЂРµС‚С‹**, `bin/`, `obj/`, `*.db`, Р»РѕРіРё (СѓР¶Рµ РІ .gitignore).
+7. UI-РїРѕС‚РѕРєРё: РѕР±РЅРѕРІР»РµРЅРёСЏ РёР· С„РѕРЅРѕРІС‹С… СЃРѕР±С‹С‚РёР№ вЂ” С‚РѕР»СЊРєРѕ С‡РµСЂРµР·
+   `Dispatcher.BeginInvoke`/`Invoke` (РІ ViewModels СѓР¶Рµ РµСЃС‚СЊ РґРёСЃРїРµС‚С‡РµСЂ).
+8. Р“Р»РѕР±Р°Р»СЊРЅС‹Рµ РЅРµРѕР±СЂР°Р±РѕС‚Р°РЅРЅС‹Рµ РёСЃРєР»СЋС‡РµРЅРёСЏ: `DispatcherUnhandledException` +
+   `AppDomain.UnhandledException` в†’ Р·Р°РїРёСЃСЊ РІ Р»РѕРіРіРµСЂ + СЃРѕРѕР±С‰РµРЅРёРµ. РќРµ РіР»РѕС‚Р°С‚СЊ
+   С‚РёС…Рѕ.
+
+## РР·РІРµСЃС‚РЅС‹Рµ РѕРіСЂР°РЅРёС‡РµРЅРёСЏ Рё Р»РѕРІСѓС€РєРё (СѓС‡РёС‚С‹РІР°Р№)
+
+- **Р¤РѕСЂРјР°С‚ Р»РѕРіР° DBD РЅРµ РїРѕРґС‚РІРµСЂР¶РґС‘РЅ.** Regex-РїР°С‚С‚РµСЂРЅ РїР°РґРµРЅРёСЏ вЂ” РїР»РµР№СЃС…РѕР»РґРµСЂ
+  `(?i)\b(downed|incapacitated)\b` РІ `config.json`; РІСЃРµ СЃС‚СЂРѕРєРё Р»РѕРіР° РІРёРґРЅС‹ РІРѕ
+  РІРєР»Р°РґРєРµ В«РћС‚Р»Р°РґРєР°В» вЂ” СЃРІРµСЂСЏР№СЃСЏ РїРѕ РЅРёРј, Р° РЅРµ СѓРіР°РґС‹РІР°Р№.
+- РћРІРµСЂР»РµР№ РїРѕРІРµСЂС… **СЌРєСЃРєР»СЋР·РёРІРЅРѕРіРѕ fullscreen РЅРµ СЂР°Р±РѕС‚Р°РµС‚** вЂ” РЅСѓР¶РµРЅ СЂРµР¶РёРј
+  Borderless Windowed (РѕРіСЂР°РЅРёС‡РµРЅРёРµ РїР»Р°С‚С„РѕСЂРјС‹, Р·Р°РґРѕРєСѓРјРµРЅС‚РёСЂРѕРІР°РЅРѕ РІ README).
+- РўРѕР»СЊРєРѕ `RegisterHotKey` вЂ” РЅРёРєР°РєРёС… low-level С…СѓРєРѕРІ (`WH_KEYBOARD_LL`/`WH_MOUSE_LL`),
+  С‡С‚РѕР±С‹ РЅРµ С‚СЂРµРІРѕР¶РёС‚СЊ Р°РЅС‚РёС‡РёС‚. РЎ РїСЂРёР»РѕР¶РµРЅРёРµРј РЅРµС‚ interaction СЃ РїСЂРѕС†РµСЃСЃРѕРј РёРіСЂС‹.
+- Р’ csproj App Рё Tests СЃС‚РѕРёС‚ `RollForward=LatestMajor` вЂ” РЅР° РјР°С€РёРЅРµ РЅРµС‚ .NET 8
+  СЂР°РЅС‚Р°Р№РјР°, РїСЂРѕРµРєС‚ С‚Р°СЂРіРµС‚РёС‚СЃСЏ net8.0-windows Рё СЂР°Р±РѕС‚Р°РµС‚ РЅР° .NET 10 СЂР°РЅС‚Р°Р№РјРµ.
+  РќРµ СѓР±РёСЂР°Р№ СЌС‚Сѓ РЅР°СЃС‚СЂРѕР№РєСѓ.
+- `CompositeDownDetector` РґРµРґСѓРїР»РёС†РёСЂСѓРµС‚ РїР°РґРµРЅРёСЏ РІ РѕРєРЅРµ 2 СЃРµРєСѓРЅРґС‹ РјРµР¶РґСѓ РёСЃС‚РѕС‡РЅРёРєР°РјРё
+  (Р»РѕРі + СЂСѓС‡РЅР°СЏ СЃРёРјСѓР»СЏС†РёСЏ). UI РїРѕРґРїРёСЃР°РЅ РЅР° composite, РЅРµ РЅР° РѕС‚РґРµР»СЊРЅС‹Рµ РґРµС‚РµРєС‚РѕСЂС‹.
+- Ambiguity WinForms/WPF: РІ App РІРєР»СЋС‡РµРЅС‹ `UseWPF` Рё `UseWindowsForms` вЂ”
+  `Application`, `UserControl`, `MessageBox` РєРІР°Р»РёС„РёС†РёСЂСѓР№ СЏРІРЅРѕ
+  (`System.Windows.*`), РіРґРµ РІРѕР·РјРѕР¶РЅРѕ РєРѕР»Р»РёР·РёРё.
+- Namespace РЅРµ РґРѕР»Р¶РµРЅ РЅР°Р·С‹РІР°С‚СЊСЃСЏ `...Infrastructure.System` вЂ” РєРѕРЅС„Р»РёРєС‚СѓРµС‚ СЃ
+  `System.*` РІ XAML-РіРµРЅРµСЂР°С†РёРё (СѓР¶Рµ РїРµСЂРµРёРјРµРЅРѕРІР°РЅРѕ РІ `Infrastructure.Startup`).
+
+## РљР°Рє РјС‹ СЂР°Р±РѕС‚Р°РµРј
+
+1. РЇ РїСЂРёСЃС‹Р»Р°СЋ С‚РµР±Рµ С„Р°Р№Р»С‹ Рё РґРµСЂРµРІРѕ РїСЂРѕРµРєС‚Р°, РїР»СЋСЃ РЅРѕРІСѓСЋ Р·Р°РґР°С‡Сѓ/СѓР»СѓС‡С€РµРЅРёРµ.
+2. РўС‹ С‡РёС‚Р°РµС€СЊ РєРѕРґ, РїСЂРµРґР»Р°РіР°РµС€СЊ С‚РѕС‡РµС‡РЅС‹Р№ РїР»Р°РЅ РїСЂР°РІРѕРє, РІС‹РїРѕР»РЅСЏРµС€СЊ РµРіРѕ.
+3. РўС‹ РѕС‚РґР°С‘С€СЊ РїРѕР»РЅС‹Рµ РёР·РјРµРЅС‘РЅРЅС‹Рµ С„Р°Р№Р»С‹ (РёР»Рё С‚РѕС‡РµС‡РЅС‹Рµ РїСЂР°РІРєРё) СЃ СѓРєР°Р·Р°РЅРёРµРј РїСѓС‚Рё.
+4. РЇ СЃРѕР±РёСЂР°СЋ Рё С‚РµСЃС‚РёСЂСѓСЋ Р»РѕРєР°Р»СЊРЅРѕ, СЃРѕРѕР±С‰Р°СЋ С‚РµР±Рµ СЂРµР·СѓР»СЊС‚Р°С‚ СЃР±РѕСЂРєРё/С‚РµСЃС‚РѕРІ.
+5. Р¤РёРєСЃРёСЂСѓРµРј С‡РµСЂРµР· Conventional Commit Рё РїСѓС€РёРј.
+
+РќРёРєРѕРіРґР° РЅРµ РІС‹РґСѓРјС‹РІР°Р№ API, РєРѕС‚РѕСЂРѕРіРѕ РЅРµС‚ РІ РїСЂРѕРµРєС‚Рµ: СЃРЅР°С‡Р°Р»Р° С‡РёС‚Р°Р№ С„Р°Р№Р»С‹.
+Р•СЃР»Рё С‡РµРіРѕ-С‚Рѕ РЅРµ Р·РЅР°РµС€СЊ (РЅР°РїСЂРёРјРµСЂ, С„РѕСЂРјР°С‚ Р»РѕРіР° DBD) вЂ” СЏРІРЅРѕ РїРѕРјРµС‡Р°Р№ СЌС‚Рѕ Рё
+РґРµР»Р°Р№ СЂРµС€РµРЅРёРµ РЅР°СЃС‚СЂР°РёРІР°РµРјС‹Рј (config.json), Р° РЅРµ Р·Р°С…Р°СЂРґРєРѕР¶РµРЅРЅС‹Рј.
+
+=== ФАЙЛ: docs/PROJECT_CONTEXT.md ===
+# PROJECT CONTEXT вЂ” DbDTimer (РїРѕР»РЅС‹Р№ С‚РµС…РЅРёС‡РµСЃРєРёР№ РєРѕРЅС‚РµРєСЃС‚)
+
+Р­С‚РѕС‚ С„Р°Р№Р» вЂ” СЃРїСЂР°РІРѕС‡РЅРѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ РїСЂРѕРµРєС‚Р°. РџРµСЂРµРґР°РІР°Р№ РµРіРѕ РЅРµР№СЂРѕСЃРµС‚Рё РІРјРµСЃС‚Рµ
+СЃ `AI_INSTRUCTIONS.md` Рё РёСЃС…РѕРґРЅРёРєР°РјРё.
+
+- **Р РµРїРѕР·РёС‚РѕСЂРёР№:** https://github.com/Zonexe/DbDTimer.git (РїСѓР±Р»РёС‡РЅС‹Р№, РІРµС‚РєР° `main`)
+- **Р›РѕРєР°Р»СЊРЅРѕ:** `D:\РџР°РїРѕС‡РєР° СЃ РїР°РїРѕС‡РєР°РјРё\Projects\DbDTimer`
+- **РЎРѕСЃС‚РѕСЏРЅРёРµ:** РїСЂРёР»РѕР¶РµРЅРёРµ СЃРѕР±РёСЂР°РµС‚СЃСЏ Рё Р·Р°РїСѓСЃРєР°РµС‚СЃСЏ, 20/20 С‚РµСЃС‚РѕРІ Р·РµР»С‘РЅС‹Рµ.
+- **РћРєСЂСѓР¶РµРЅРёРµ СЂР°Р·СЂР°Р±РѕС‚С‡РёРєР°:** Windows, dotnet SDK 10.0.401 (СЂР°РЅС‚Р°Р№РјР° .NET 8 РЅРµС‚,
+  РїРѕСЌС‚РѕРјСѓ `RollForward=LatestMajor` РІ App Рё Tests), git 2.52. РўРѕРєРµРЅ GitHub вЂ”
+  С‚РѕР»СЊРєРѕ РІ Windows Credential Manager, РІ СЂРµРїРѕР·РёС‚РѕСЂРёРё РµРіРѕ РЅРµС‚.
+
+## РЎР±РѕСЂРєР° / Р·Р°РїСѓСЃРє / С‚РµСЃС‚С‹
+
+```powershell
+dotnet build                          # 0 РѕС€РёР±РѕРє, 0 РїСЂРµРґСѓРїСЂРµР¶РґРµРЅРёР№
+dotnet test src\DbDTimer.Tests        # 20/20 Р·РµР»С‘РЅС‹Рµ
+dotnet run --project src/DbDTimer.App # Р·Р°РїСѓСЃРє РїСЂРёР»РѕР¶РµРЅРёСЏ
+```
+
+## Р”РµСЂРµРІРѕ РїСЂРѕРµРєС‚Р°
+
+```
+DbDTimer/
+в”њв”Ђв”Ђ DbDTimer.sln
+в”њв”Ђв”Ђ .gitignore                 (bin/obj/.vs/*.user/*.db/logs/*.log)
+в”њв”Ђв”Ђ README.md                  (РїРѕР»РЅР°СЏ РґРѕРєСѓРјРµРЅС‚Р°С†РёСЏ: СЃР±РѕСЂРєР°, С…РѕС‚РєРµРё, РѕРіСЂР°РЅРёС‡РµРЅРёСЏ)
+в”њв”Ђв”Ђ docs/
+в”‚   в”њв”Ђв”Ђ AI_INSTRUCTIONS.md     (РёРЅСЃС‚СЂСѓРєС†РёСЏ РґР»СЏ РЅРµР№СЂРѕСЃРµС‚Рё)
+в”‚   в””в”Ђв”Ђ PROJECT_CONTEXT.md     (СЌС‚РѕС‚ С„Р°Р№Р»)
+в””в”Ђв”Ђ src/
+    в”њв”Ђв”Ђ DbDTimer.Core/         (net8.0, С‡РёСЃС‚Р°СЏ Р»РѕРіРёРєР°, Р±РµР· Р·Р°РІРёСЃРёРјРѕСЃС‚РµР№)
+    в”њв”Ђв”Ђ DbDTimer.Infrastructure/ (net8.0-windows, UseWPF, Microsoft.Data.Sqlite 8.0.10)
+    в”њв”Ђв”Ђ DbDTimer.App/          (net8.0-windows, WinExe, UseWPF+UseWindowsForms, DI)
+    в””в”Ђв”Ђ DbDTimer.Tests/        (net8.0, xUnit 2.9.3, RollForward LatestMajor)
+```
+
+## Core (DbDTimer.Core) вЂ” РЅР°Р·РЅР°С‡РµРЅРёРµ С„Р°Р№Р»РѕРІ
+
+| Р¤Р°Р№Р» | РќР°Р·РЅР°С‡РµРЅРёРµ |
+|---|---|
+| `Models/TimerState.cs` | enum Idle/Running/Paused/Stopped |
+| `Models/MatchRecord.cs` | Id, StartedAt, FirstDownAt?, TimeToFirstDownMs?, MapName?, KillerName?, Notes? |
+| `Models/DownEvent.cs` | DetectedAtUtc, Source="unknown", PlayerName? |
+| `Services/ITimerService.cs` | State, Elapsed, TimeToFirstDown, СЃРѕР±С‹С‚РёСЏ StateChanged/DownRecorded; Start/Pause/Reset/Stop/NotifyDown |
+| `Services/TimerService.cs` | Stopwatch + `_accumulated`; Start: Runningв†’noop, Pausedв†’resume (`_stopwatch.Restart()`), РёРЅР°С‡Рµ РїРѕР»РЅС‹Р№ СЃР±СЂРѕСЃ; Pause РєРѕРїРёС‚ РІСЂРµРјСЏ; NotifyDown С„РёРєСЃРёСЂСѓРµС‚ С‚РѕР»СЊРєРѕ РїРµСЂРІС‹Р№ РґР°СѓРЅ |
+| `Services/IDownDetector.cs` | DownDetected, StartWatching, StopWatching |
+| `Services/ManualDownDetector.cs` | TriggerDown(playerName?) в†’ Source="manual" |
+| `Services/CompositeDownDetector.cs` | РјРµСЂР¶РёС‚ РёСЃС‚РѕС‡РЅРёРєРё, РґРµРґСѓРїР»РёРєР°С†РёСЏ РІ РѕРєРЅРµ 2 СЃРµРє (`DeduplicationWindow`) РїРѕРґ lock |
+| `Services/IStatisticsService.cs` | StatisticsResult: TotalMatches, MatchesWithDown, Average/Median/Min/Max (nullable), ByMap/ByKiller GroupStatistic |
+| `Services/StatisticsService.cs` | С‡РёСЃС‚Р°СЏ Р»РѕРіРёРєР°; median РїСЂРё С‡С‘С‚РЅРѕРј С‡РёСЃР»Рµ вЂ” СЃСЂРµРґРЅРµРµ РґРІСѓС… СЃСЂРµРґРЅРёС… |
+| `Repositories/IMatchRepository.cs` | Add(MatchRecord), GetAll() вЂ” СЃРёРЅС…СЂРѕРЅРЅС‹Рµ |
+| `Events/EventBus.cs` | IEventBus/EventBus, pub/sub РїРѕ С‚РёРїР°Рј СЃ lock; DownDetectedEvent, TimerStoppedEvent |
+| `Formatting/TimeFormatter.cs` | FormatElapsed(TimeSpan)в†’"mm:ss.ff"; FormatMillisecondsOrNull(long?)в†’"вЂ”" РїСЂРё null |
+
+## Infrastructure вЂ” РЅР°Р·РЅР°С‡РµРЅРёРµ С„Р°Р№Р»РѕРІ
+
+| Р¤Р°Р№Р» | РќР°Р·РЅР°С‡РµРЅРёРµ |
+|---|---|
+| `Configuration/AppConfig.cs` | DownPatternRegex (РґРµС„РѕР»С‚ `(?i)\b(downed|incapacitated)\b`), PlayerNamePatternRegex?, HotkeyConfig (F8=0x77, F9=0x78, F10=0x79), OverlayVisible, AutostartWithWindows, MainWindowOnTop |
+| `Configuration/AppConfigStore.cs` | JSON РІ `%APPDATA%\DbDTimer\config.json`; Load СЃ РґРµС„РѕР»С‚Р°РјРё РїСЂРё РѕС‚СЃСѓС‚СЃС‚РІРёРё; Save |
+| `Logging/AppLogger.cs` | `%APPDATA%\DbDTimer\logs\app.log`; Debug/Info/Warn/Error; lock; IOException РіР»РѕС‚Р°РµС‚СЃСЏ |
+| `Native/NativeMethods.cs` | internal static P/Invoke: WM_HOTKEY, GWL_EXSTYLE, WS_EX_LAYERED/TRANSPARENT/TOOLWINDOW/NOACTIVATE, RegisterHotKey/Unregister, Set/GetWindowLongPtr, SetWindowPos, MOD_NOREPEAT |
+| `Input/GlobalHotkeyService.cs` | public sealed IDisposable; Ids: IdToggleTimer=1, IdResetTimer=2, IdToggleOverlay=3; ctor(Window, AppLogger) С‡РµСЂРµР· HwndSource.AddHook(WndProc); Register(id, vk)в†’bool + Р·Р°РїРёСЃРё РІ Registrations; Dispose СЃРЅРёРјР°РµС‚ РІСЃС‘ |
+| `Detection/LogFileWatcher.cs` | IDownDetector; РїСѓС‚СЊ РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ `%LOCALAPPDATA%\DeadByDaylight\Saved\Logs\DeadByDaylight.log`; FileSystemWatcher + Timer 2 СЃРµРє; FileStream(FileShare.ReadWrite); РґРµС‚РµРєС‚ СЂРѕС‚Р°С†РёРё (length < position в†’ СЃ РєРѕРЅС†Р°); leftover-Р±СѓС„РµСЂ РґР»СЏ РЅРµРїРѕР»РЅС‹С… СЃС‚СЂРѕРє; РґРµРґСѓРї С…СЌС€РµРј (РјР°РєСЃ 5000); СЃРѕР±С‹С‚РёРµ LogLineReceived(Line, IsMatch, ReceivedAtUtc) |
+| `Overlay/OverlayWindow.xaml(.cs)` | WindowStyle=None, AllowsTransparency, Topmost; РІ OnSourceInitialized вЂ” ex-styles + HWND_TOPMOST; `public ContentControl Host => HostContent;` вЂ” РєРѕРЅС‚РµРЅС‚ РІРЅРµРґСЂСЏРµС‚ App |
+| `Persistence/SqliteMatchRepository.cs` | `%APPDATA%\DbDTimer\dbdTimer.db`; CREATE TABLE IF NOT EXISTS Matches(Id INTEGER PK AUTOINCREMENT, StartedAt TEXT, FirstDownAt TEXT NULL, TimeToFirstDownMs INTEGER NULL, MapName/KillerName/Notes TEXT NULL); INSERT РїР°СЂР°РјРµС‚СЂРёР·РѕРІР°РЅРЅС‹Р№; GetAll ORDER BY Id DESC |
+| `Startup/AutostartService.cs` | HKCU `Software\Microsoft\Windows\CurrentVersion\Run`, РёРјСЏ "DbDTimer"; IsEnabled/SetEnabled(Environment.ProcessPath) |
+
+## App вЂ” РЅР°Р·РЅР°С‡РµРЅРёРµ С„Р°Р№Р»РѕРІ
+
+| Р¤Р°Р№Р» | РќР°Р·РЅР°С‡РµРЅРёРµ |
+|---|---|
+| `App.xaml` | Р‘РµР· StartupUri; РјРµСЂР¶РёС‚ `Themes/DarkTheme.xaml` |
+| `App.xaml.cs` | DI-РєРѕРЅС‚РµР№РЅРµСЂ (Microsoft.Extensions.DependencyInjection), СЃС‚Р°С‚РёС‡РµСЃРєРёР№ `Services`; СЂРµРіРёСЃС‚СЂР°С†РёСЏ: AppConfig/Store/Logger/TimerService/StatisticsService/SqliteMatchRepository/ManualDownDetector/LogFileWatcher + **composite IDownDetector** (logWatcher+manual); РѕРєРЅРѕ, РѕРІРµСЂР»РµР№, С…РѕС‚РєРµРё, С‚СЂРµР№, РіР»РѕР±Р°Р»СЊРЅС‹Рµ РѕР±СЂР°Р±РѕС‚С‡РёРєРё РёСЃРєР»СЋС‡РµРЅРёР№, РѕС‡РёСЃС‚РєР° РІ OnExit |
+| `Themes/DarkTheme.xaml` | Background #0D0D0D, Panel #1A1A1A, Accent #8B0000, AccentLight #B22222, Text #F2F2F2, Muted #9A9A9A, Border #3A3A3A; СЃС‚РёР»Рё РєРЅРѕРїРѕРє/С‚Р°Р±РѕРІ/CheckBox/DataGrid; LogLineRowStyle (IsMatchв†’#3A0D0D) |
+| `Common/RelayCommand.cs` | ICommand + Action/Func<bool>, CanExecuteChanged С‡РµСЂРµР· CommandManager.RequerySuggested |
+| `ViewModels/ViewModelBase.cs` | INotifyPropertyChanged, OnPropertyChanged([CallerMemberName]), SetField |
+| `ViewModels/MainViewModel.cs` | РўР°Р№РјРµСЂ+РґР°СѓРЅС‹+Р»РѕРі+С…РѕС‚РєРµРё+РЅР°СЃС‚СЂРѕР№РєРё; DispatcherTimer 100ms (DispatcherPriority.Render) в†’ RefreshTimerText + Overlay.UpdateFrom; РєРѕРјР°РЅРґС‹ StartPauseToggle/ResetTimer/StopTimer/SaveMatch/SimulateDown/ToggleOverlay/RefreshHotkeys; СЃРѕР±С‹С‚РёСЏ OverlayToggleRequested (Action) Рё TopmostChanged (Action<bool>); `Hotkeys { get; set; }` СЃС‚Р°РІРёС‚ App |
+| `ViewModels/OverlayViewModel.cs` | TimerText/FirstDownText/StatusText; UpdateFrom(TimeSpan, TimeSpan?, string) С‡РµСЂРµР· TimeFormatter |
+| `ViewModels/StatsViewModel.cs` | RefreshCommand; SummaryText/GroupByMapText/GroupByKillerText; RecentMatches (50 РїРѕСЃР»РµРґРЅРёС…); MatchRow(Id, StartedAt, TimeToFirstDown, MapName, KillerName) |
+| `Views/MainWindow.xaml(.cs)` | TabControl: РўР°Р№РјРµСЂ (РєСЂСѓРїРЅС‹Р№ С‚Р°Р№РјРµСЂ, РєРЅРѕРїРєРё, С‡РµРєР±РѕРєСЃС‹ Topmost/Autostart), РЎС‚Р°С‚РёСЃС‚РёРєР° (`<views:StatsView/>`), РћС‚Р»Р°РґРєР° (СЃРёРјСѓР»СЏС†РёСЏ/С‚РµСЃС‚ РѕРІРµСЂР»РµСЏ/СЃС‚Р°С‚СѓСЃС‹/DataGrid DebugLogLines 200 СЃС‚СЂРѕРє) |
+| `Views/StatsView.xaml(.cs)` | DataContext = `App.Services.GetRequiredService<StatsViewModel>()` вЂ” С‚СЂРµР±СѓРµС‚ СЃС‚Р°С‚РёС‡РµСЃРєРёР№ App.Services |
+| `Views/OverlayView.xaml(.cs)` | РўС‘РјРЅС‹Р№ РїРѕР»СѓРїСЂРѕР·СЂР°С‡РЅС‹Р№ Border (#CC0D0D0D), Р±РёРЅРґРёРЅРіРё Рє OverlayViewModel |
+
+## Tests
+
+- `TimerServiceTests.cs` вЂ” 9 С‚РµСЃС‚РѕРІ (resume-РЅР°РєР°РїР»РёРІР°РµС‚, СЃР±СЂРѕСЃ, РїРµСЂРІС‹Р№ РґР°СѓРЅ
+  С‚РѕР»СЊРєРѕ РѕРґРёРЅ СЂР°Р·, РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚СЊ StateChanged [Running,Paused,Running,Stopped],
+  РїР°СѓР·Р° РїСЂРё Idle вЂ” noop Рё С‚.Рґ.).
+- `StatisticsServiceTests.cs` вЂ” 6 (РїСѓСЃС‚Рѕв†’null, avg/median/min/max, median С‡С‘С‚РЅРѕРіРѕ
+  С‡РёСЃР»Р° = 250, null-РґР°СѓРЅС‹ РёСЃРєР»СЋС‡РµРЅС‹, РіСЂСѓРїРїРёСЂРѕРІРєРё РїРѕ count desc, null-РёРјРµРЅР° РЅРµ РіСЂСѓРїРїРёСЂСѓСЋС‚СЃСЏ).
+- `DownDetectorTests.cs` вЂ” 5 (manual РїРѕРґРЅРёРјР°РµС‚, composite РїСЂРѕР±СЂР°СЃС‹РІР°РµС‚ start/stop/
+  СЃРѕР±С‹С‚РёСЏ, РґРµРґСѓРї РІ РѕРєРЅРµ, manual РїРѕСЃР»Рµ СЃС‚Р°СЂС‚Р° вЂ” noop).
+
+## Р”Р°РЅРЅС‹Рµ Рё РїСѓС‚Рё
+
+- `%APPDATA%\DbDTimer\config.json` вЂ” РєРѕРЅС„РёРіСѓСЂР°С†РёСЏ (СЃРѕР·РґР°С‘С‚СЃСЏ РїСЂРё РїРµСЂРІРѕРј Р·Р°РїСѓСЃРєРµ)
+- `%APPDATA%\DbDTimer\dbdTimer.db` вЂ” SQLite
+- `%APPDATA%\DbDTimer\logs\app.log` вЂ” Р»РѕРі РїСЂРёР»РѕР¶РµРЅРёСЏ
+- `%LOCALAPPDATA%\DeadByDaylight\Saved\Logs\DeadByDaylight.log` вЂ” Р»РѕРі РёРіСЂС‹
+
+## Git-РёСЃС‚РѕСЂРёСЏ (Conventional Commits)
+
+```
+26e04ad docs: finalize README with runtime, config and detection notes
+41bdffe feat(app): add DI container, tray icon, hotkey wiring and autostart
+2283cdc feat(app): wire MainViewModel to TimerService with debug panel and stats views
+72e208c feat(app): add shared time formatting, relay command and DBD dark theme
+52d8cea feat(infra): add SqliteMatchRepository, AppConfig store, file logger and autostart
+1d11e17 feat(detection): add LogFileWatcher with configurable regex, polling and deduplication
+940b23d feat(infra): add GlobalHotkeyService and click-through OverlayWindow with Win32 styles
+307637d feat(core): add models, TimerService, down detectors, statistics, event bus
+27d1451 chore: initialize solution structure
+```
+
+## Roadmap / РІРѕР·РјРѕР¶РЅС‹Рµ СЃР»РµРґСѓСЋС‰РёРµ СѓР»СѓС‡С€РµРЅРёСЏ
+
+1. РЈС‚РѕС‡РЅРёС‚СЊ С„РѕСЂРјР°С‚ Р»РѕРіР° DBD РїРѕ РґР°РЅРЅС‹Рј РёР· РІРєР»Р°РґРєРё В«РћС‚Р»Р°РґРєР°В» Рё С„РёРЅР°Р»РёР·РёСЂРѕРІР°С‚СЊ
+   regex + РїСЂРё Р¶РµР»Р°РЅРёРё PlayerNamePatternRegex.
+2. РџСЂРёРІСЏР·РєР° РєР°СЂС‚С‹/СѓР±РёР№С†С‹ Рє РјР°С‚С‡Сѓ (РёР· Р»РѕРіР° РёР»Рё СЂСѓС‡РЅРѕРіРѕ РІРІРѕРґР°).
+3. РЈРІРµРґРѕРјР»РµРЅРёСЏ Рѕ Р·Р°РІРµСЂС€РµРЅРёРё РјР°С‚С‡Р° (Р·РІСѓРє СѓР¶Рµ РµСЃС‚СЊ РїСЂРё СЃС‚РѕРїРµ).
+4. Р­РєСЃРїРѕСЂС‚ СЃС‚Р°С‚РёСЃС‚РёРєРё (С‚РѕР»СЊРєРѕ РїРѕ Р·Р°РїСЂРѕСЃСѓ вЂ” СЃРµР№С‡Р°СЃ РѕСЃРѕР·РЅР°РЅРЅРѕ РѕС‚РєР»РѕРЅС‘РЅ, YAGNI).
+5. РџСѓР±Р»РёРєР°С†РёСЏ СЂРµР»РёР·Р° (GitHub Releases) вЂ” РїРѕ Р·Р°РїСЂРѕСЃСѓ.
+
+РќРµ РґРѕР±Р°РІР»СЏР№ РЅРёС‡РµРіРѕ РёР· roadmap Р±РµР· РїСЂСЏРјРѕРіРѕ Р·Р°РїСЂРѕСЃР° вЂ” СЌС‚Рѕ РѕСЃРѕР·РЅР°РЅРЅРѕ РѕС‚Р»РѕР¶РµРЅРЅРѕРµ
+(YAGNI).
+
+=== ФАЙЛ: src\DbDTimer.App\App.xaml ===
+<Application x:Class="DbDTimer.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- No StartupUri: the App creates windows in code after DI setup. -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/DarkTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+
+=== ФАЙЛ: src\DbDTimer.App\App.xaml.cs ===
+using System;
+using System.Windows;
+using System.Windows.Forms;
+using System.Windows.Threading;
+using DbDTimer.App.ViewModels;
+using DbDTimer.App.Views;
+using DbDTimer.Core.Models;
+using DbDTimer.Core.Repositories;
+using DbDTimer.Core.Services;
+using DbDTimer.Infrastructure.Configuration;
+using DbDTimer.Infrastructure.Detection;
+using DbDTimer.Infrastructure.Input;
+using DbDTimer.Infrastructure.Logging;
+using DbDTimer.Infrastructure.Overlay;
+using DbDTimer.Infrastructure.Persistence;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DbDTimer.App;
+
+public partial class App : System.Windows.Application
+{
+    private ServiceProvider? _services;
+    private MainWindow? _mainWindow;
+    private OverlayWindow? _overlayWindow;
+    private GlobalHotkeyService? _hotkeys;
+    private NotifyIcon? _trayIcon;
+
+    /// <summary>Service provider, used by views for lightweight lookup.</summary>
+    public static IServiceProvider Services { get; private set; } = null!;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+
+        var configStore = new AppConfigStore();
+        var config = configStore.Load();
+        var logger = new AppLogger();
+        logger.Info("Application starting");
+
+        _services = new ServiceCollection()
+            .AddSingleton(config)
+            .AddSingleton(configStore)
+            .AddSingleton(logger)
+            .AddSingleton<ITimerService, TimerService>()
+            .AddSingleton<IStatisticsService, StatisticsService>()
+            .AddSingleton<IMatchRepository>(_ => new SqliteMatchRepository())
+            .AddSingleton<ManualDownDetector>()
+            .AddSingleton<LogFileWatcher>()
+            // Single merged down source: deduplication between log and manual triggers.
+            .AddSingleton<IDownDetector>(sp => new CompositeDownDetector(new IDownDetector[]
+            {
+                sp.GetRequiredService<LogFileWatcher>(),
+                sp.GetRequiredService<ManualDownDetector>(),
+            }))
+            .AddSingleton<OverlayViewModel>()
+            .AddSingleton<StatsViewModel>()
+            .AddSingleton<MainViewModel>()
+            .BuildServiceProvider();
+        Services = _services;
+
+        var mainVm = _services.GetRequiredService<MainViewModel>();
+        mainVm.LoadSettings();
+        mainVm.TopmostChanged += topmost =>
+        {
+            if (_mainWindow is not null)
+            {
+                _mainWindow.Topmost = topmost;
+            }
+        };
+
+        _mainWindow = new MainWindow { DataContext = mainVm };
+        _mainWindow.Closed += (_, _) => Shutdown();
+        _mainWindow.Show();
+
+        SetupOverlay(mainVm, config, logger);
+        SetupHotkeys(mainVm, config, logger);
+        SetupTrayIcon(mainVm);
+
+        mainVm.RefreshHotkeyStatus();
+    }
+
+    private void SetupOverlay(MainViewModel mainVm, AppConfig config, AppLogger logger)
+    {
+        var overlayVm = _services!.GetRequiredService<OverlayViewModel>();
+
+        _overlayWindow = new OverlayWindow();
+        _overlayWindow.Host.Content = new OverlayView { DataContext = overlayVm };
+
+        mainVm.OverlayToggleRequested += () =>
+        {
+            if (_overlayWindow is null)
+            {
+                return;
+            }
+
+            if (_overlayWindow.IsVisible)
+            {
+                _overlayWindow.Hide();
+                config.OverlayVisible = false;
+            }
+            else
+            {
+                _overlayWindow.Show();
+                config.OverlayVisible = true;
+            }
+
+            _services!.GetRequiredService<AppConfigStore>().Save(config);
+            logger.Info($"Overlay toggled: visible={_overlayWindow.IsVisible}");
+        };
+
+        if (config.OverlayVisible)
+        {
+            _overlayWindow.Show();
+        }
+    }
+
+    private void SetupHotkeys(MainViewModel mainVm, AppConfig config, AppLogger logger)
+    {
+        _hotkeys = new GlobalHotkeyService(_mainWindow!, logger);
+        mainVm.Hotkeys = _hotkeys;
+
+        bool toggleOk = _hotkeys.Register(GlobalHotkeyService.IdToggleTimer, config.Hotkeys.ToggleTimerVk);
+        bool resetOk = _hotkeys.Register(GlobalHotkeyService.IdResetTimer, config.Hotkeys.ResetTimerVk);
+        bool overlayOk = _hotkeys.Register(GlobalHotkeyService.IdToggleOverlay, config.Hotkeys.ToggleOverlayVk);
+
+        _hotkeys.HotkeyPressed += id => Dispatcher.Invoke(() =>
+        {
+            switch (id)
+            {
+                case GlobalHotkeyService.IdToggleTimer:
+                    mainVm.StartPauseToggle();
+                    break;
+                case GlobalHotkeyService.IdResetTimer:
+                    mainVm.ResetTimer();
+                    break;
+                case GlobalHotkeyService.IdToggleOverlay:
+                    mainVm.ToggleOverlay();
+                    break;
+            }
+        });
+
+        mainVm.RefreshHotkeyStatus();
+
+        if (!toggleOk || !resetOk || !overlayOk)
+        {
+            var failed = string.Join(", ", new[]
+            {
+                (!toggleOk ? "F8" : null),
+                (!resetOk ? "F9" : null),
+                (!overlayOk ? "F10" : null),
+            }.Where(k => k is not null));
+
+            System.Windows.MessageBox.Show(
+                _mainWindow!,
+                $"РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°С‚СЊ С…РѕС‚РєРµРё: {failed}. " +
+                "Р’РµСЂРѕСЏС‚РЅРѕ, РєРѕРјР±РёРЅР°С†РёСЏ Р·Р°РЅСЏС‚Р° РґСЂСѓРіРёРј РїСЂРёР»РѕР¶РµРЅРёРµРј вЂ” РѕСЃРІРѕР±РѕРґРёС‚Рµ РµС‘ РёР»Рё РёР·РјРµРЅРёС‚Рµ РІ config.json.",
+                "DbDTimer", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void SetupTrayIcon(MainViewModel mainVm)
+    {
+        var menu = new ContextMenuStrip();
+
+        menu.Items.Add("РџРѕРєР°Р·Р°С‚СЊ / РЎРєСЂС‹С‚СЊ", null, (_, _) => Dispatcher.Invoke(() =>
+        {
+            if (_mainWindow is null)
+            {
+                return;
+            }
+
+            bool visible = _mainWindow.Visibility == Visibility.Visible;
+            _mainWindow.Visibility = visible ? Visibility.Hidden : Visibility.Visible;
+            if (!visible)
+            {
+                _mainWindow.Activate();
+            }
+        }));
+
+        menu.Items.Add("РЎС‚Р°СЂС‚ / РџР°СѓР·Р°", null, (_, _) => Dispatcher.Invoke(mainVm.StartPauseToggle));
+
+        menu.Items.Add(new ToolStripSeparator());
+
+        menu.Items.Add("Р’С‹С…РѕРґ", null, (_, _) => Dispatcher.Invoke(() =>
+        {
+            DisposeTray();
+            Shutdown();
+        }));
+
+        _trayIcon = new NotifyIcon
+        {
+            Icon = SystemIcons.Application,
+            Visible = true,
+            Text = "DbDTimer",
+            ContextMenuStrip = menu,
+        };
+
+        _trayIcon.DoubleClick += (_, _) => Dispatcher.Invoke(() =>
+        {
+            if (_mainWindow is not null)
+            {
+                _mainWindow.Visibility = Visibility.Visible;
+                _mainWindow.Activate();
+            }
+        });
+    }
+
+    private void DisposeTray()
+    {
+        if (_trayIcon is not null)
+        {
+            _trayIcon.Visible = false;
+            _trayIcon.Dispose();
+            _trayIcon = null;
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        DisposeTray();
+        _hotkeys?.Dispose();
+        _services?.GetRequiredService<LogFileWatcher>().Dispose();
+        _services?.GetRequiredService<AppLogger>().Info("Application exiting");
+        base.OnExit(e);
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        _services?.GetRequiredService<AppLogger>().Error("Unhandled dispatcher exception", e.Exception);
+        System.Windows.MessageBox.Show(
+            _mainWindow,
+            $"РќРµРїСЂРµРґРІРёРґРµРЅРЅР°СЏ РѕС€РёР±РєР°: {e.Exception.Message}",
+            "DbDTimer", MessageBoxButton.OK, MessageBoxImage.Error);
+        e.Handled = true;
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        _services?.GetRequiredService<AppLogger>()
+            .Error("Unhandled domain exception", e.ExceptionObject as Exception);
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.App\AssemblyInfo.cs ===
+using System.Windows;
+
+[assembly:ThemeInfo(
+    ResourceDictionaryLocation.None,            //where theme specific resource dictionaries are located
+                                                //(used if a resource is not found in the page,
+                                                // or application resource dictionaries)
+    ResourceDictionaryLocation.SourceAssembly   //where the generic resource dictionary is located
+                                                //(used if a resource is not found in the page,
+                                                // app, or any theme specific resource dictionaries)
+)]
+
+
+=== ФАЙЛ: src\DbDTimer.App\DbDTimer.App.csproj ===
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Allows running on newer installed runtimes when .NET 8 runtime is absent. -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DbDTimer.Core\DbDTimer.Core.csproj" />
+    <ProjectReference Include="..\DbDTimer.Infrastructure\DbDTimer.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
+
+
+=== ФАЙЛ: src\DbDTimer.App\Common\RelayCommand.cs ===
+using System.Windows.Input;
+
+namespace DbDTimer.App.Common;
+
+/// <summary>Minimal ICommand implementation.</summary>
+public sealed class RelayCommand : ICommand
+{
+    private readonly Action _execute;
+    private readonly Func<bool>? _canExecute;
+
+    public RelayCommand(Action execute, Func<bool>? canExecute = null)
+    {
+        _execute = execute;
+        _canExecute = canExecute;
+    }
+
+    public event EventHandler? CanExecuteChanged
+    {
+        add => CommandManager.RequerySuggested += value;
+        remove => CommandManager.RequerySuggested -= value;
+    }
+
+    public bool CanExecute(object? parameter) => _canExecute?.Invoke() ?? true;
+
+    public void Execute(object? parameter) => _execute();
+}
+
+=== ФАЙЛ: src\DbDTimer.App\Themes\DarkTheme.xaml ===
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dead by Daylight inspired palette -->
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#0D0D0D"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#1A1A1A"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#8B0000"/>
+    <SolidColorBrush x:Key="AccentLightBrush" Color="#B22222"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#F2F2F2"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#9A9A9A"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#3A3A3A"/>
+
+    <Style x:Key="BaseButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="Margin" Value="4"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="BorderBrush" Value="{StaticResource AccentLightBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AccentLightBrush}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+
+    <Style TargetType="TabControl">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Border" Background="Transparent" Padding="14,6" Margin="2">
+                        <ContentPresenter ContentSource="Header"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{StaticResource AccentBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="Margin" Value="4,6"/>
+    </Style>
+
+    <Style TargetType="Label">
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+    </Style>
+
+    <!-- Debug log rows: matched lines are highlighted in blood red. -->
+    <Style x:Key="LogLineRowStyle" TargetType="DataGridRow">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMatch}" Value="True">
+                <Setter Property="Background" Value="#3A0D0D"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="DataGrid">
+        <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="RowBackground" Value="{StaticResource PanelBrush}"/>
+        <Setter Property="AlternatingRowBackground" Value="#202020"/>
+        <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="HeadersVisibility" Value="Column"/>
+        <Setter Property="AutoGenerateColumns" Value="False"/>
+        <Setter Property="IsReadOnly" Value="True"/>
+    </Style>
+</ResourceDictionary>
+
+=== ФАЙЛ: src\DbDTimer.App\ViewModels\MainViewModel.cs ===
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Threading;
+using System.Media;
+using DbDTimer.App.Common;
+using DbDTimer.Core.Formatting;
+using DbDTimer.Core.Models;
+using DbDTimer.Core.Repositories;
+using DbDTimer.Core.Services;
+using DbDTimer.Infrastructure.Configuration;
+using DbDTimer.Infrastructure.Detection;
+using DbDTimer.Infrastructure.Input;
+using DbDTimer.Infrastructure.Logging;
+using DbDTimer.Infrastructure.Startup;
+
+namespace DbDTimer.App.ViewModels;
+
+/// <summary>Drives the timer UI, match persistence, debug panel and hotkeys.</summary>
+public sealed class MainViewModel : ViewModelBase
+{
+    private const int MaxDebugLogLines = 200;
+
+    private readonly ITimerService _timer;
+    private readonly IMatchRepository _repository;
+    private readonly ManualDownDetector _manualDetector;
+    private readonly LogFileWatcher _logWatcher;
+    private readonly IDownDetector _downSource;
+    private readonly AppConfig _config;
+    private readonly AppConfigStore _configStore;
+    private readonly AppLogger _logger;
+    private readonly Dispatcher _dispatcher;
+
+    private readonly DispatcherTimer _uiTimer;
+    private DateTime _matchStartedAt;
+
+    public MainViewModel(
+        ITimerService timer,
+        IMatchRepository repository,
+        ManualDownDetector manualDetector,
+        LogFileWatcher logWatcher,
+        IDownDetector downSource,
+        AppConfig config,
+        AppConfigStore configStore,
+        AppLogger logger,
+        OverlayViewModel overlayViewModel)
+    {
+        _timer = timer;
+        _repository = repository;
+        _manualDetector = manualDetector;
+        _logWatcher = logWatcher;
+        _downSource = downSource;
+        _config = config;
+        _configStore = configStore;
+        _logger = logger;
+        Overlay = overlayViewModel;
+        _dispatcher = Dispatcher.CurrentDispatcher;
+
+        StartCommand = new RelayCommand(StartPauseToggle);
+        ResetCommand = new RelayCommand(ResetTimer);
+        StopCommand = new RelayCommand(StopTimer, () => _timer.State is TimerState.Running or TimerState.Paused);
+        SaveMatchCommand = new RelayCommand(SaveMatch, () => _timer.State is TimerState.Running or TimerState.Paused or TimerState.Stopped);
+        SimulateDownCommand = new RelayCommand(() => _manualDetector.TriggerDown("manual"));
+        ToggleOverlayCommand = new RelayCommand(ToggleOverlay);
+        RefreshHotkeysCommand = new RelayCommand(RefreshHotkeyStatus);
+
+        _timer.StateChanged += OnTimerStateChanged;
+        _timer.DownRecorded += OnDownRecorded;
+        // A single composite source (log + manual) keeps deduplication in one place.
+        downSource.DownDetected += OnDetectorDown;
+        _logWatcher.LogLineReceived += OnLogLine;
+
+        // UI refresh at 100 ms: smooth enough for centiseconds, cheap for the CPU.
+        _uiTimer = new DispatcherTimer(DispatcherPriority.Render)
+        {
+            Interval = TimeSpan.FromMilliseconds(100),
+        };
+        _uiTimer.Tick += (_, _) => RefreshTimerText();
+        _uiTimer.Start();
+
+        LogFilePathText = _logWatcher.LogFilePath;
+        WatcherStatusText = "РѕСЃС‚Р°РЅРѕРІР»РµРЅ";
+        // Starts all merged sources (log watcher + manual) and wires their handlers.
+        _downSource.StartWatching();
+        WatcherStatusText = "Р·Р°РїСѓС‰РµРЅ";
+
+        RefreshHotkeyStatus();
+    }
+
+    public OverlayViewModel Overlay { get; }
+
+    public RelayCommand StartCommand { get; }
+    public RelayCommand ResetCommand { get; }
+    public RelayCommand StopCommand { get; }
+    public RelayCommand SaveMatchCommand { get; }
+    public RelayCommand SimulateDownCommand { get; }
+    public RelayCommand ToggleOverlayCommand { get; }
+    public RelayCommand RefreshHotkeysCommand { get; }
+
+    /// <summary>Raised when the overlay visibility should be toggled (App owns the window).</summary>
+    public event Action? OverlayToggleRequested;
+
+    /// <summary>Set by the App after the main window handle exists.</summary>
+    public GlobalHotkeyService? Hotkeys { get; set; }
+
+    private string _timerText = "00:00.00";
+    private string _firstDownText = "РџРµСЂРІРѕРµ РїР°РґРµРЅРёРµ: вЂ”";
+    private string _statusText = "РћР¶РёРґР°РЅРёРµ";
+    private string _hotkeyStatusText = "";
+    private string _lastDownText = "вЂ”";
+    private string _logFilePathText = "";
+    private string _watcherStatusText = "";
+    private bool _topmost;
+    private bool _autostart;
+
+    public string TimerText
+    {
+        get => _timerText;
+        set => SetField(ref _timerText, value);
+    }
+
+    public string FirstDownText
+    {
+        get => _firstDownText;
+        set => SetField(ref _firstDownText, value);
+    }
+
+    public string StatusText
+    {
+        get => _statusText;
+        set => SetField(ref _statusText, value);
+    }
+
+    public string HotkeyStatusText
+    {
+        get => _hotkeyStatusText;
+        set => SetField(ref _hotkeyStatusText, value);
+    }
+
+    public string LastDownText
+    {
+        get => _lastDownText;
+        set => SetField(ref _lastDownText, value);
+    }
+
+    public string LogFilePathText
+    {
+        get => _logFilePathText;
+        set => SetField(ref _logFilePathText, value);
+    }
+
+    public string WatcherStatusText
+    {
+        get => _watcherStatusText;
+        set => SetField(ref _watcherStatusText, value);
+    }
+
+    public bool Topmost
+    {
+        get => _topmost;
+        set
+        {
+            if (SetField(ref _topmost, value))
+            {
+                _config.MainWindowOnTop = value;
+                _configStore.Save(_config);
+                TopmostChanged?.Invoke(value);
+            }
+        }
+    }
+
+    public event Action<bool>? TopmostChanged;
+
+    public bool Autostart
+    {
+        get => _autostart;
+        set
+        {
+            if (SetField(ref _autostart, value))
+            {
+                try
+                {
+                    AutostartService.SetEnabled(value);
+                    _config.AutostartWithWindows = value;
+                    _configStore.Save(_config);
+                }
+                catch (Exception ex)
+                {
+                    _logger.Error("Autostart toggle failed", ex);
+                }
+            }
+        }
+    }
+
+    public ObservableCollection<LogLineInfo> DebugLogLines { get; } = new();
+
+    public void LoadSettings()
+    {
+        _topmost = _config.MainWindowOnTop;
+        OnPropertyChanged(nameof(Topmost));
+        _autostart = AutostartService.IsEnabled();
+        OnPropertyChanged(nameof(Autostart));
+    }
+
+    public void StartPauseToggle()
+    {
+        if (_timer.State == TimerState.Running)
+        {
+            _timer.Pause();
+            SystemSounds.Beep.Play();
+        }
+        else
+        {
+            if (_timer.State is TimerState.Idle or TimerState.Stopped)
+            {
+                _matchStartedAt = DateTime.UtcNow;
+            }
+
+            _timer.Start();
+            SystemSounds.Asterisk.Play();
+        }
+    }
+
+    public void ResetTimer()
+    {
+        _timer.Reset();
+        LastDownText = "вЂ”";
+    }
+
+    public void StopTimer()
+    {
+        _timer.Stop();
+        SystemSounds.Hand.Play();
+    }
+
+    public void SaveMatch()
+    {
+        if (_timer.State == TimerState.Idle)
+        {
+            return;
+        }
+
+        var record = new MatchRecord
+        {
+            StartedAt = _matchStartedAt == default ? DateTime.UtcNow : _matchStartedAt,
+            FirstDownAt = _timer.TimeToFirstDown is TimeSpan t ? _matchStartedAt.Add(t) : null,
+            TimeToFirstDownMs = _timer.TimeToFirstDown is TimeSpan ttd ? (long)ttd.TotalMilliseconds : null,
+        };
+
+        try
+        {
+            _repository.Add(record);
+            _logger.Info($"Match saved: timeToFirstDown={record.TimeToFirstDownMs} ms");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Failed to save match", ex);
+        }
+
+        _timer.Reset();
+    }
+
+    public void ToggleOverlay() => OverlayToggleRequested?.Invoke();
+
+    public void RefreshHotkeyStatus()
+    {
+        if (Hotkeys is null)
+        {
+            HotkeyStatusText = "РҐРѕС‚РєРµРё РЅРµ РёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅС‹";
+            return;
+        }
+
+        var lines = Hotkeys.Registrations.Select(r =>
+            $"id={r.Id} vk=0x{r.VirtualKey:X2} в†’ {(r.Registered ? "Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅ" : "Р—РђРќРЇРў/РѕС€РёР±РєР°")}");
+        HotkeyStatusText = Hotkeys.Registrations.Count == 0
+            ? "РҐРѕС‚РєРµРё РЅРµ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅС‹"
+            : string.Join(Environment.NewLine, lines);
+    }
+
+    private void OnTimerStateChanged(object? sender, EventArgs e)
+    {
+        RefreshTimerText();
+    }
+
+    private void OnDownRecorded(object? sender, DownEvent downEvent)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            LastDownText = $"{TimeFormatter.FormatElapsed(_timer.TimeToFirstDown ?? TimeSpan.Zero)} " +
+                           $"(РёСЃС‚РѕС‡РЅРёРє: {downEvent.Source}" +
+                           $"{(downEvent.PlayerName is null ? "" : $", РёРіСЂРѕРє: {downEvent.PlayerName}")})";
+            SystemSounds.Exclamation.Play();
+        });
+    }
+
+    private void OnDetectorDown(object? sender, DownEvent downEvent)
+    {
+        // Detectors fire on background threads; NotifyDown is lock-free enough
+        // for the timer, UI updates happen via DownRecorded/RefreshTimerText.
+        _timer.NotifyDown(downEvent);
+    }
+
+    private void OnLogLine(LogLineInfo info)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            DebugLogLines.Add(info);
+            while (DebugLogLines.Count > MaxDebugLogLines)
+            {
+                DebugLogLines.RemoveAt(0);
+            }
+        });
+    }
+
+    private void RefreshTimerText()
+    {
+        TimerText = TimeFormatter.FormatElapsed(_timer.Elapsed);
+        FirstDownText = _timer.TimeToFirstDown is TimeSpan t
+            ? $"РџРµСЂРІРѕРµ РїР°РґРµРЅРёРµ: {TimeFormatter.FormatElapsed(t)}"
+            : "РџРµСЂРІРѕРµ РїР°РґРµРЅРёРµ: вЂ”";
+        StatusText = _timer.State switch
+        {
+            TimerState.Running => "РўР°Р№РјРµСЂ РёРґС‘С‚",
+            TimerState.Paused => "РџР°СѓР·Р°",
+            TimerState.Stopped => "РњР°С‚С‡ РѕСЃС‚Р°РЅРѕРІР»РµРЅ вЂ” СЃРѕС…СЂР°РЅРёС‚Рµ",
+            _ => "РћР¶РёРґР°РЅРёРµ",
+        };
+
+        Overlay.UpdateFrom(_timer.Elapsed, _timer.TimeToFirstDown, StatusText);
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.App\ViewModels\OverlayViewModel.cs ===
+using System.ComponentModel;
+using DbDTimer.Core.Formatting;
+
+namespace DbDTimer.App.ViewModels;
+
+/// <summary>Bindable content of the click-through overlay.</summary>
+public sealed class OverlayViewModel : ViewModelBase
+{
+    private string _timerText = "00:00.00";
+    private string _firstDownText = "РџРµСЂРІРѕРµ РїР°РґРµРЅРёРµ: вЂ”";
+    private string _statusText = "РћР¶РёРґР°РЅРёРµ";
+
+    public string TimerText
+    {
+        get => _timerText;
+        set => SetField(ref _timerText, value);
+    }
+
+    public string FirstDownText
+    {
+        get => _firstDownText;
+        set => SetField(ref _firstDownText, value);
+    }
+
+    public string StatusText
+    {
+        get => _statusText;
+        set => SetField(ref _statusText, value);
+    }
+
+    /// <summary>Refreshes overlay text from timer state. Cheap; called on a UI timer.</summary>
+    public void UpdateFrom(
+        TimeSpan elapsed,
+        TimeSpan? timeToFirstDown,
+        string statusText)
+    {
+        TimerText = TimeFormatter.FormatElapsed(elapsed);
+        FirstDownText = timeToFirstDown is TimeSpan t
+            ? $"РџРµСЂРІРѕРµ РїР°РґРµРЅРёРµ: {TimeFormatter.FormatElapsed(t)}"
+            : "РџРµСЂРІРѕРµ РїР°РґРµРЅРёРµ: вЂ”";
+        StatusText = statusText;
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.App\ViewModels\StatsViewModel.cs ===
+using System.Collections.ObjectModel;
+using DbDTimer.App.Common;
+using DbDTimer.Core.Formatting;
+using DbDTimer.Core.Models;
+using DbDTimer.Core.Repositories;
+using DbDTimer.Core.Services;
+
+namespace DbDTimer.App.ViewModels;
+
+/// <summary>Displays aggregate statistics and recent match history.</summary>
+public sealed class StatsViewModel : ViewModelBase
+{
+    private readonly IMatchRepository _repository;
+    private readonly IStatisticsService _statistics;
+
+    public StatsViewModel(IMatchRepository repository, IStatisticsService statistics)
+    {
+        _repository = repository;
+        _statistics = statistics;
+        RefreshCommand = new RelayCommand(Refresh);
+    }
+
+    public RelayCommand RefreshCommand { get; }
+
+    private string _summaryText = "РќРµС‚ РґР°РЅРЅС‹С…";
+    private string _groupByMapText = "";
+    private string _groupByKillerText = "";
+
+    public string SummaryText
+    {
+        get => _summaryText;
+        set => SetField(ref _summaryText, value);
+    }
+
+    public string GroupByMapText
+    {
+        get => _groupByMapText;
+        set => SetField(ref _groupByMapText, value);
+    }
+
+    public string GroupByKillerText
+    {
+        get => _groupByKillerText;
+        set => SetField(ref _groupByKillerText, value);
+    }
+
+    public ObservableCollection<MatchRow> RecentMatches { get; } = new();
+
+    /// <summary>Pre-formatted row for the recent-matches grid.</summary>
+    public sealed record MatchRow(int Id, string StartedAt, string TimeToFirstDown, string MapName, string KillerName);
+
+    public void Refresh()
+    {
+        var matches = _repository.GetAll();
+        var stats = _statistics.Compute(matches);
+
+        SummaryText = stats.TotalMatches == 0
+            ? "РќРµС‚ РґР°РЅРЅС‹С…"
+            : $"Р’СЃРµРіРѕ РјР°С‚С‡РµР№: {stats.TotalMatches}\n" +
+              $"РњР°С‚С‡РµР№ СЃ Р·Р°С„РёРєСЃРёСЂРѕРІР°РЅРЅС‹Рј РїР°РґРµРЅРёРµРј: {stats.MatchesWithDown}\n" +
+              $"РЎСЂРµРґРЅРµРµ РІСЂРµРјСЏ РґРѕ РїРµСЂРІРѕРіРѕ РїР°РґРµРЅРёСЏ: {TimeFormatter.FormatMillisecondsOrNull(ToNullable(stats.AverageTimeToFirstDownMs))}\n" +
+              $"РњРµРґРёР°РЅР°: {TimeFormatter.FormatMillisecondsOrNull(ToNullable(stats.MedianTimeToFirstDownMs))}\n" +
+              $"РњРёРЅРёРјСѓРј: {TimeFormatter.FormatMillisecondsOrNull(stats.MinTimeToFirstDownMs)}\n" +
+              $"РњР°РєСЃРёРјСѓРј: {TimeFormatter.FormatMillisecondsOrNull(stats.MaxTimeToFirstDownMs)}";
+
+        GroupByMapText = FormatGroups(stats.ByMap);
+        GroupByKillerText = FormatGroups(stats.ByKiller);
+
+        RecentMatches.Clear();
+        foreach (var match in matches.Take(50))
+        {
+            RecentMatches.Add(new MatchRow(
+                match.Id,
+                match.StartedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                TimeFormatter.FormatMillisecondsOrNull(match.TimeToFirstDownMs),
+                match.MapName ?? "",
+                match.KillerName ?? ""));
+        }
+    }
+
+    private static long? ToNullable(double? value) =>
+        value is double d ? (long)Math.Round(d) : null;
+
+    private static string FormatGroups(IReadOnlyList<GroupStatistic> groups) =>
+        groups.Count == 0
+            ? ""
+            : string.Join("\n", groups.Select(g =>
+                $"{g.Name}: {g.Count} РјР°С‚С‡РµР№, СЃСЂРµРґРЅРµРµ {TimeFormatter.FormatMillisecondsOrNull(ToNullable(g.AverageTimeToFirstDownMs))}"));
+}
+
+=== ФАЙЛ: src\DbDTimer.App\ViewModels\ViewModelBase.cs ===
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
+namespace DbDTimer.App.ViewModels;
+
+/// <summary>Shared INotifyPropertyChanged helpers for view models.</summary>
+public abstract class ViewModelBase : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return false;
+        }
+
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.App\Views\MainWindow.xaml ===
+<Window x:Class="DbDTimer.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:DbDTimer.App.Views"
+        Title="DbDTimer вЂ” Dead by Daylight"
+        Width="760" Height="620"
+        MinWidth="640" MinHeight="480"
+        Background="{StaticResource BackgroundBrush}">
+    <Grid>
+        <TabControl Margin="6">
+
+            <!-- Timer tab -->
+            <TabItem Header="РўР°Р№РјРµСЂ">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="{Binding TimerText}"
+                               FontFamily="Consolas" FontSize="56" FontWeight="Bold"
+                               Foreground="#F2F2F2" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Text="{Binding FirstDownText}"
+                               FontFamily="Consolas" FontSize="18"
+                               Foreground="#B22222" HorizontalAlignment="Center" Margin="0,6"/>
+                    <TextBlock Grid.Row="2" Text="{Binding StatusText}"
+                               FontSize="13" Foreground="#9A9A9A"
+                               HorizontalAlignment="Center" Margin="0,0,0,14"/>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Content="РЎС‚Р°СЂС‚ / РџР°СѓР·Р°" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding StartCommand}" MinWidth="140"/>
+                        <Button Content="РЎР±СЂРѕСЃ" Style="{StaticResource BaseButton}"
+                                Command="{Binding ResetCommand}"/>
+                        <Button Content="РЎС‚РѕРї" Style="{StaticResource BaseButton}"
+                                Command="{Binding StopCommand}"/>
+                        <Button Content="РЎРѕС…СЂР°РЅРёС‚СЊ РјР°С‚С‡" Style="{StaticResource BaseButton}"
+                                Command="{Binding SaveMatchCommand}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" VerticalAlignment="Bottom" Margin="0,14,0,0">
+                        <CheckBox Content="Р“Р»Р°РІРЅРѕРµ РѕРєРЅРѕ РїРѕРІРµСЂС… РѕСЃС‚Р°Р»СЊРЅС‹С…"
+                                  IsChecked="{Binding Topmost}"/>
+                        <CheckBox Content="РђРІС‚РѕР·Р°РїСѓСЃРє СЃ Windows"
+                                  IsChecked="{Binding Autostart}"/>
+                        <TextBlock Foreground="#9A9A9A" Margin="4,8,4,0"
+                                   Text="РҐРѕС‚РєРµРё: F8 вЂ” СЃС‚Р°СЂС‚/РїР°СѓР·Р°, F9 вЂ” СЃР±СЂРѕСЃ, F10 вЂ” РѕРІРµСЂР»РµР№"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- Statistics tab -->
+            <TabItem Header="РЎС‚Р°С‚РёСЃС‚РёРєР°">
+                <views:StatsView Margin="10"/>
+            </TabItem>
+
+            <!-- Debug tab -->
+            <TabItem Header="РћС‚Р»Р°РґРєР°">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal">
+                        <Button Content="РЎРёРјСѓР»РёСЂРѕРІР°С‚СЊ РїР°РґРµРЅРёРµ" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding SimulateDownCommand}"/>
+                        <Button Content="РўРµСЃС‚ РѕРІРµСЂР»РµСЏ (РїРѕРєР°Р·Р°С‚СЊ/СЃРєСЂС‹С‚СЊ)" Style="{StaticResource BaseButton}"
+                                Command="{Binding ToggleOverlayCommand}"/>
+                        <Button Content="РћР±РЅРѕРІРёС‚СЊ СЃС‚Р°С‚СѓСЃ С…РѕС‚РєРµРµРІ" Style="{StaticResource BaseButton}"
+                                Command="{Binding RefreshHotkeysCommand}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,10">
+                        <TextBlock Foreground="#9A9A9A" TextWrapping="Wrap">
+                            <Run Text="РЎРѕСЃС‚РѕСЏРЅРёРµ С‚Р°Р№РјРµСЂР°: "/><Run Text="{Binding StatusText, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Foreground="#9A9A9A" TextWrapping="Wrap">
+                            <Run Text="РџРѕСЃР»РµРґРЅРµРµ РїР°РґРµРЅРёРµ: "/><Run Text="{Binding LastDownText, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Foreground="#9A9A9A" TextWrapping="Wrap">
+                            <Run Text="Р›РѕРі DBD: "/><Run Text="{Binding LogFilePathText, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Foreground="#9A9A9A">
+                            <Run Text="FileSystemWatcher: "/><Run Text="{Binding WatcherStatusText, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Foreground="#9A9A9A" TextWrapping="Wrap">
+                            <Run Text="РҐРѕС‚РєРµРё:"/><LineBreak/><Run Text="{Binding HotkeyStatusText, Mode=OneWay}"/>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding DebugLogLines}"
+                              RowStyle="{StaticResource LogLineRowStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Р’СЂРµРјСЏ" Binding="{Binding ReceivedAtUtc}" Width="120"/>
+                            <DataGridTextColumn Header="РЎС‚СЂРѕРєР° Р»РѕРіР° DBD" Binding="{Binding Line}" Width="*"/>
+                            <DataGridTextColumn Header="РЎРѕРІРїР°РґРµРЅРёРµ" Binding="{Binding IsMatch}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
+
+=== ФАЙЛ: src\DbDTimer.App\Views\MainWindow.xaml.cs ===
+using System.Windows;
+
+namespace DbDTimer.App.Views;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.App\Views\OverlayView.xaml ===
+<UserControl x:Class="DbDTimer.App.Views.OverlayView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Content hosted inside the click-through OverlayWindow. -->
+    <Border CornerRadius="10" Background="#CC0D0D0D" BorderBrush="#8B0000"
+            BorderThickness="1" Padding="14,10">
+        <StackPanel>
+            <TextBlock Text="{Binding TimerText}"
+                       FontFamily="Consolas" FontSize="30" FontWeight="Bold"
+                       Foreground="#F2F2F2" HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding FirstDownText}"
+                       FontFamily="Consolas" FontSize="14"
+                       Foreground="#B22222" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+            <TextBlock Text="{Binding StatusText}"
+                       FontSize="11" Foreground="#9A9A9A"
+                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
+        </StackPanel>
+    </Border>
+</UserControl>
+
+=== ФАЙЛ: src\DbDTimer.App\Views\OverlayView.xaml.cs ===
+namespace DbDTimer.App.Views;
+
+// Fully qualified: System.Windows.Forms.UserControl is ambiguous with WPF's.
+public partial class OverlayView : System.Windows.Controls.UserControl
+{
+    public OverlayView()
+    {
+        InitializeComponent();
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.App\Views\StatsView.xaml ===
+<UserControl x:Class="DbDTimer.App.Views.StatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="РћР±РЅРѕРІРёС‚СЊ" Style="{StaticResource BaseButton}"
+                    Command="{Binding RefreshCommand}"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="{Binding SummaryText}"
+                   Foreground="#F2F2F2" FontSize="14" TextWrapping="Wrap"/>
+
+        <StackPanel Grid.Row="2" Margin="0,12">
+            <TextBlock Text="РџРѕ РєР°СЂС‚Р°Рј:" Foreground="#B22222" FontWeight="Bold"/>
+            <TextBlock Text="{Binding GroupByMapText}" Foreground="#9A9A9A" TextWrapping="Wrap"/>
+            <TextBlock Text="РџРѕ СѓР±РёР№С†Р°Рј:" Foreground="#B22222" FontWeight="Bold" Margin="0,10,0,0"/>
+            <TextBlock Text="{Binding GroupByKillerText}" Foreground="#9A9A9A" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="3" ItemsSource="{Binding RecentMatches}" Margin="0,12,0,0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="в„–" Binding="{Binding Id}" Width="50"/>
+                <DataGridTextColumn Header="РќР°С‡Р°С‚" Binding="{Binding StartedAt}" Width="140"/>
+                <DataGridTextColumn Header="Р”Рѕ РїРµСЂРІРѕРіРѕ РїР°РґРµРЅРёСЏ" Binding="{Binding TimeToFirstDown}" Width="160"/>
+                <DataGridTextColumn Header="РљР°СЂС‚Р°" Binding="{Binding MapName}" Width="*"/>
+                <DataGridTextColumn Header="РЈР±РёР№С†Р°" Binding="{Binding KillerName}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
+
+=== ФАЙЛ: src\DbDTimer.App\Views\StatsView.xaml.cs ===
+using DbDTimer.App.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DbDTimer.App.Views;
+
+// Fully qualified: System.Windows.Forms.UserControl is ambiguous with WPF's.
+public partial class StatsView : System.Windows.Controls.UserControl
+{
+    public StatsView()
+    {
+        InitializeComponent();
+        DataContext = App.Services.GetRequiredService<StatsViewModel>();
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\DbDTimer.Core.csproj ===
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
+
+
+=== ФАЙЛ: src\DbDTimer.Core\Events\EventBus.cs ===
+namespace DbDTimer.Core.Events;
+
+/// <summary>Simple in-process event bus (type-keyed publish/subscribe).</summary>
+public interface IEventBus
+{
+    void Subscribe<T>(Action<T> handler);
+    void Unsubscribe<T>(Action<T> handler);
+    void Publish<T>(T message);
+}
+
+public sealed class EventBus : IEventBus
+{
+    private readonly Dictionary<Type, Delegate> _handlers = new();
+    private readonly object _lock = new();
+
+    public void Subscribe<T>(Action<T> handler)
+    {
+        lock (_lock)
+        {
+            _handlers.TryGetValue(typeof(T), out var existing);
+            _handlers[typeof(T)] = existing is null ? handler : (Action<T>)Delegate.Combine(existing, handler);
+        }
+    }
+
+    public void Unsubscribe<T>(Action<T> handler)
+    {
+        lock (_lock)
+        {
+            if (!_handlers.TryGetValue(typeof(T), out var existing))
+            {
+                return;
+            }
+
+            var remaining = (Action<T>?)Delegate.Remove(existing, handler);
+            if (remaining is null)
+            {
+                _handlers.Remove(typeof(T));
+            }
+            else
+            {
+                _handlers[typeof(T)] = remaining;
+            }
+        }
+    }
+
+    public void Publish<T>(T message)
+    {
+        Delegate snapshot;
+        lock (_lock)
+        {
+            if (!_handlers.TryGetValue(typeof(T), out var handlers))
+            {
+                return;
+            }
+
+            snapshot = handlers;
+        }
+
+        ((Action<T>)snapshot)(message);
+    }
+}
+
+/// <summary>Published when a survivor down is detected during an active match.</summary>
+public sealed record DownDetectedEvent(Core.Models.DownEvent Down);
+
+/// <summary>Published when the user stops the timer (match over, awaiting save).</summary>
+public sealed record TimerStoppedEvent(Core.Models.MatchRecord Draft);
+
+=== ФАЙЛ: src\DbDTimer.Core\Formatting\TimeFormatter.cs ===
+namespace DbDTimer.Core.Formatting;
+
+/// <summary>Shared time formatting (mm:ss.ff) used by main UI and overlay.</summary>
+public static class TimeFormatter
+{
+    /// <summary>Formats as mm:ss.ff (centiseconds).</summary>
+    public static string FormatElapsed(TimeSpan elapsed)
+    {
+        if (elapsed < TimeSpan.Zero)
+        {
+            elapsed = TimeSpan.Zero;
+        }
+
+        return $"{(int)elapsed.TotalMinutes:00}:{elapsed.Seconds:00}.{elapsed.Milliseconds / 10:00}";
+    }
+
+    /// <summary>Formats milliseconds as mm:ss.ff, or an em dash when null.</summary>
+    public static string FormatMillisecondsOrNull(long? milliseconds) =>
+        milliseconds is long ms ? FormatElapsed(TimeSpan.FromMilliseconds(ms)) : "вЂ”";
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Models\DownEvent.cs ===
+namespace DbDTimer.Core.Models;
+
+/// <summary>A detected survivor-down event.</summary>
+public sealed class DownEvent
+{
+    public DateTime DetectedAtUtc { get; init; }
+
+    /// <summary>Origin of the signal, e.g. "log" or "manual". Used for logging/diagnostics.</summary>
+    public string Source { get; init; } = "unknown";
+
+    /// <summary>Optional player identification, when the source provides it.</summary>
+    public string? PlayerName { get; init; }
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Models\MatchRecord.cs ===
+namespace DbDTimer.Core.Models;
+
+/// <summary>Persisted record of a single match.</summary>
+public sealed class MatchRecord
+{
+    public int Id { get; set; }
+
+    public DateTime StartedAt { get; set; }
+
+    public DateTime? FirstDownAt { get; set; }
+
+    /// <summary>Milliseconds from match start to the first survivor down. Null when no down was recorded.</summary>
+    public long? TimeToFirstDownMs { get; set; }
+
+    public string? MapName { get; set; }
+
+    public string? KillerName { get; set; }
+
+    public string? Notes { get; set; }
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Models\TimerState.cs ===
+namespace DbDTimer.Core.Models;
+
+/// <summary>Lifecycle states of the match timer.</summary>
+public enum TimerState
+{
+    /// <summary>No match in progress.</summary>
+    Idle,
+
+    /// <summary>Timer is counting.</summary>
+    Running,
+
+    /// <summary>Timer is temporarily frozen.</summary>
+    Paused,
+
+    /// <summary>Match finished (stopped, awaiting save).</summary>
+    Stopped,
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Repositories\IMatchRepository.cs ===
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Core.Repositories;
+
+/// <summary>Persistence abstraction for match history.</summary>
+public interface IMatchRepository
+{
+    void Add(MatchRecord record);
+
+    IReadOnlyList<MatchRecord> GetAll();
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Services\CompositeDownDetector.cs ===
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Core.Services;
+
+/// <summary>
+/// Merges several <see cref="IDownDetector"/> sources into one and suppresses
+/// duplicate events that arrive within <see cref="DeduplicationWindow"/> of an
+/// already-raised down (e.g. the same event seen by the log watcher and the
+/// manual trigger).
+/// </summary>
+public sealed class CompositeDownDetector : IDownDetector
+{
+    public static readonly TimeSpan DeduplicationWindow = TimeSpan.FromSeconds(2);
+
+    private readonly IReadOnlyList<IDownDetector> _sources;
+    private readonly object _lock = new();
+    private DateTime _lastRaisedUtc;
+
+    public event EventHandler<DownEvent>? DownDetected;
+
+    public CompositeDownDetector(IEnumerable<IDownDetector> sources)
+    {
+        _sources = sources.ToList();
+    }
+
+    public void StartWatching()
+    {
+        foreach (var source in _sources)
+        {
+            source.DownDetected += OnSourceDownDetected;
+            source.StartWatching();
+        }
+    }
+
+    public void StopWatching()
+    {
+        foreach (var source in _sources)
+        {
+            source.DownDetected -= OnSourceDownDetected;
+            source.StopWatching();
+        }
+    }
+
+    private void OnSourceDownDetected(object? sender, DownEvent downEvent)
+    {
+        lock (_lock)
+        {
+            var now = DateTime.UtcNow;
+            if (now - _lastRaisedUtc < DeduplicationWindow)
+            {
+                return;
+            }
+
+            _lastRaisedUtc = now;
+            DownDetected?.Invoke(this, downEvent);
+        }
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Services\IDownDetector.cs ===
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Core.Services;
+
+/// <summary>Abstraction over a source of survivor-down signals.</summary>
+public interface IDownDetector
+{
+    event EventHandler<DownEvent>? DownDetected;
+
+    /// <summary>Begin watching (no-op for manual detectors).</summary>
+    void StartWatching();
+
+    /// <summary>Stop watching and release resources.</summary>
+    void StopWatching();
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Services\IStatisticsService.cs ===
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Core.Services;
+
+/// <summary>Computes aggregate statistics over stored matches.</summary>
+public interface IStatisticsService
+{
+    StatisticsResult Compute(IReadOnlyList<MatchRecord> matches);
+}
+
+/// <summary>Aggregate statistics. Nullable values mean "no data".</summary>
+public sealed class StatisticsResult
+{
+    public int TotalMatches { get; init; }
+
+    public int MatchesWithDown { get; init; }
+
+    public double? AverageTimeToFirstDownMs { get; init; }
+
+    public double? MedianTimeToFirstDownMs { get; init; }
+
+    public long? MinTimeToFirstDownMs { get; init; }
+
+    public long? MaxTimeToFirstDownMs { get; init; }
+
+    public IReadOnlyList<GroupStatistic> ByMap { get; init; } = Array.Empty<GroupStatistic>();
+
+    public IReadOnlyList<GroupStatistic> ByKiller { get; init; } = Array.Empty<GroupStatistic>();
+}
+
+/// <summary>Count and average time-to-first-down for one group (map or killer).</summary>
+public sealed class GroupStatistic
+{
+    public required string Name { get; init; }
+
+    public int Count { get; init; }
+
+    public double? AverageTimeToFirstDownMs { get; init; }
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Services\ITimerService.cs ===
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Core.Services;
+
+/// <summary>Match timer: start/pause/reset/stop plus first-down tracking.</summary>
+public interface ITimerService
+{
+    TimerState State { get; }
+
+    /// <summary>Elapsed match time (wall time between Start and Pause/Stop).</summary>
+    TimeSpan Elapsed { get; }
+
+    /// <summary>Time from start to the first recorded down. Null until a down is recorded.</summary>
+    TimeSpan? TimeToFirstDown { get; }
+
+    event EventHandler? StateChanged;
+
+    /// <summary>Raised once when the first down of the current match is recorded.</summary>
+    event EventHandler<DownEvent>? DownRecorded;
+
+    void Start();
+    void Pause();
+    void Reset();
+    void Stop();
+
+    /// <summary>Record a survivor down. Only the first one per match counts.</summary>
+    void NotifyDown(DownEvent downEvent);
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Services\ManualDownDetector.cs ===
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Core.Services;
+
+/// <summary>Debug detector: the UI triggers downs manually.</summary>
+public sealed class ManualDownDetector : IDownDetector
+{
+    public event EventHandler<DownEvent>? DownDetected;
+
+    public void StartWatching() { /* manual source: nothing to watch */ }
+
+    public void StopWatching() { }
+
+    public void TriggerDown(string? playerName = null)
+    {
+        DownDetected?.Invoke(this, new DownEvent
+        {
+            DetectedAtUtc = DateTime.UtcNow,
+            Source = "manual",
+            PlayerName = playerName,
+        });
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Services\StatisticsService.cs ===
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Core.Services;
+
+/// <summary>Pure computations over match records. No I/O, no state.</summary>
+public sealed class StatisticsService : IStatisticsService
+{
+    public StatisticsResult Compute(IReadOnlyList<MatchRecord> matches)
+    {
+        var downs = matches
+            .Where(m => m.TimeToFirstDownMs.HasValue)
+            .Select(m => m.TimeToFirstDownMs!.Value)
+            .OrderBy(t => t)
+            .ToList();
+
+        var result = new StatisticsResult
+        {
+            TotalMatches = matches.Count,
+            MatchesWithDown = downs.Count,
+            AverageTimeToFirstDownMs = downs.Count > 0 ? downs.Average() : null,
+            MedianTimeToFirstDownMs = Median(downs),
+            MinTimeToFirstDownMs = downs.Count > 0 ? downs[0] : null,
+            MaxTimeToFirstDownMs = downs.Count > 0 ? downs[^1] : null,
+            ByMap = Group(matches, m => m.MapName),
+            ByKiller = Group(matches, m => m.KillerName),
+        };
+
+        return result;
+    }
+
+    private static double? Median(IReadOnlyList<long> sorted)
+    {
+        if (sorted.Count == 0)
+        {
+            return null;
+        }
+
+        var middle = sorted.Count / 2;
+        return sorted.Count % 2 == 1
+            ? sorted[middle]
+            : (sorted[middle - 1] + sorted[middle]) / 2.0;
+    }
+
+    private static IReadOnlyList<GroupStatistic> Group(
+        IReadOnlyList<MatchRecord> matches,
+        Func<MatchRecord, string?> keySelector)
+    {
+        return matches
+            .Where(m => !string.IsNullOrWhiteSpace(keySelector(m)))
+            .GroupBy(keySelector!)
+            .Select(g => new GroupStatistic
+            {
+                Name = g.Key!,
+                Count = g.Count(),
+                AverageTimeToFirstDownMs = g
+                    .Where(m => m.TimeToFirstDownMs.HasValue)
+                    .Select(m => (double?)m.TimeToFirstDownMs)
+                    .DefaultIfEmpty()
+                    .Average(),
+            })
+            .OrderByDescending(g => g.Count)
+            .ToList();
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Core\Services\TimerService.cs ===
+using System.Diagnostics;
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Core.Services;
+
+/// <summary>
+/// Pure-logic timer built on <see cref="Stopwatch"/>. Time is kept as
+/// accumulated elapsed plus the running stopwatch, so pause/resume is exact.
+/// </summary>
+public sealed class TimerService : ITimerService
+{
+    private readonly Stopwatch _stopwatch = new();
+    private TimeSpan _accumulated;
+    private TimeSpan? _timeToFirstDown;
+
+    public TimerState State { get; private set; } = TimerState.Idle;
+
+    public TimeSpan Elapsed =>
+        State == TimerState.Running ? _accumulated + _stopwatch.Elapsed : _accumulated;
+
+    public TimeSpan? TimeToFirstDown => _timeToFirstDown;
+
+    public event EventHandler? StateChanged;
+
+    public event EventHandler<DownEvent>? DownRecorded;
+
+    public void Start()
+    {
+        switch (State)
+        {
+            case TimerState.Running:
+                return;
+            case TimerState.Paused:
+                // Resume: keep accumulated time, continue the stopwatch.
+                _stopwatch.Restart();
+                SetState(TimerState.Running);
+                return;
+            default:
+                // A fresh match resets any previous state (Idle/Stopped).
+                _accumulated = TimeSpan.Zero;
+                _stopwatch.Restart();
+                _timeToFirstDown = null;
+                SetState(TimerState.Running);
+                return;
+        }
+    }
+
+    public void Pause()
+    {
+        if (State != TimerState.Running)
+        {
+            return;
+        }
+
+        _accumulated += _stopwatch.Elapsed;
+        _stopwatch.Stop();
+        SetState(TimerState.Paused);
+    }
+
+    public void Reset()
+    {
+        _stopwatch.Reset();
+        _accumulated = TimeSpan.Zero;
+        _timeToFirstDown = null;
+        SetState(TimerState.Idle);
+    }
+
+    public void Stop()
+    {
+        if (State is not (TimerState.Running or TimerState.Paused))
+        {
+            return;
+        }
+
+        if (State == TimerState.Running)
+        {
+            _accumulated += _stopwatch.Elapsed;
+            _stopwatch.Stop();
+        }
+
+        SetState(TimerState.Stopped);
+    }
+
+    public void NotifyDown(DownEvent downEvent)
+    {
+        // Only the first down per match is the key metric.
+        if (_timeToFirstDown is not null)
+        {
+            return;
+        }
+
+        _timeToFirstDown = Elapsed;
+        DownRecorded?.Invoke(this, downEvent);
+    }
+
+    private void SetState(TimerState newState)
+    {
+        if (State == newState)
+        {
+            return;
+        }
+
+        State = newState;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\DbDTimer.Infrastructure.csproj ===
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DbDTimer.Core\DbDTimer.Core.csproj" />
+  </ItemGroup>
+
+</Project>
+
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Configuration\AppConfig.cs ===
+namespace DbDTimer.Infrastructure.Configuration;
+
+/// <summary>
+/// Application settings persisted as JSON in %APPDATA%\DbDTimer\config.json.
+/// The down-detection regex lives here so it can be adapted after manual
+/// inspection of real DBD log lines without recompiling.
+/// </summary>
+public sealed class AppConfig
+{
+    /// <summary>Regex matched against each new DBD log line to detect a down. Default is a placeholder.</summary>
+    public string DownPatternRegex { get; set; } = @"(?i)\b(downed|incapacitated)\b";
+
+    /// <summary>Optional regex capturing the player name from a matched line (group 1).</summary>
+    public string? PlayerNamePatternRegex { get; set; }
+
+    /// <summary>Hotkey virtual key codes/names per action. See GlobalHotkeyService for mapping.</summary>
+    public HotkeyConfig Hotkeys { get; set; } = new();
+
+    public bool OverlayVisible { get; set; } = true;
+
+    public bool AutostartWithWindows { get; set; }
+
+    public bool MainWindowOnTop { get; set; }
+}
+
+public sealed class HotkeyConfig
+{
+    /// <summary>Virtual-key code for start/pause toggle. Default F8.</summary>
+    public uint ToggleTimerVk { get; set; } = 0x77; // VK_F8
+
+    /// <summary>Virtual-key code for reset. Default F9.</summary>
+    public uint ResetTimerVk { get; set; } = 0x78; // VK_F9
+
+    /// <summary>Virtual-key code for overlay toggle. Default F10.</summary>
+    public uint ToggleOverlayVk { get; set; } = 0x79; // VK_F10
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Configuration\AppConfigStore.cs ===
+using System.IO;
+using System.Text.Json;
+
+namespace DbDTimer.Infrastructure.Configuration;
+
+/// <summary>Loads and saves <see cref="AppConfig"/> from %APPDATA%\DbDTimer\config.json.</summary>
+public sealed class AppConfigStore
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    public static string ConfigDirectory =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DbDTimer");
+
+    public static string ConfigFilePath => Path.Combine(ConfigDirectory, "config.json");
+
+    public AppConfig Load()
+    {
+        try
+        {
+            if (File.Exists(ConfigFilePath))
+            {
+                var json = File.ReadAllText(ConfigFilePath);
+                return JsonSerializer.Deserialize<AppConfig>(json) ?? new AppConfig();
+            }
+        }
+        catch (Exception)
+        {
+            // Corrupt/unreadable config: fall back to defaults rather than crash.
+        }
+
+        var defaults = new AppConfig();
+        Save(defaults);
+        return defaults;
+    }
+
+    public void Save(AppConfig config)
+    {
+        Directory.CreateDirectory(ConfigDirectory);
+        File.WriteAllText(ConfigFilePath, JsonSerializer.Serialize(config, JsonOptions));
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Detection\LogFileWatcher.cs ===
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using DbDTimer.Core.Models;
+using DbDTimer.Core.Services;
+using DbDTimer.Infrastructure.Configuration;
+using DbDTimer.Infrastructure.Logging;
+
+namespace DbDTimer.Infrastructure.Detection;
+
+/// <summary>A log line observed by <see cref="LogFileWatcher"/>, with match info for the debug panel.</summary>
+public sealed record LogLineInfo(string Line, bool IsMatch, DateTime ReceivedAtUtc);
+
+/// <summary>
+/// Watches the DBD log file and raises <see cref="DownDetected"/> for lines
+/// matching a configurable regex.
+///
+/// HOW TO ADAPT: the exact DBD log format is not officially documented. The
+/// matching pattern is read from AppConfig.DownPatternRegex (stored in
+/// %APPDATA%\DbDTimer\config.json) so it can be changed without recompiling.
+/// All new lines are reported via LogLineReceived so they can be inspected in
+/// the Debug panel.
+///
+/// LIMITATION: if the log does not identify which player the line refers to,
+/// the watcher cannot filter by the local player (documented in README).
+///
+/// Robustness: FileSystemWatcher plus periodic polling (the file can be
+/// rotated/truncated); missing/inaccessible files are logged, not fatal.
+/// Events are raised on background threads; consumers marshal to the UI.
+/// </summary>
+public sealed class LogFileWatcher : IDownDetector
+{
+    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
+    private const int MaxDeduplicationEntries = 5000;
+
+    private readonly AppConfig _config;
+    private readonly AppLogger _logger;
+    private readonly object _lock = new();
+
+    private FileSystemWatcher? _watcher;
+    private System.Threading.Timer? _pollTimer;
+    private FileStream? _stream;
+    private long _position;
+    private readonly StringBuilder _leftover = new();
+    private readonly HashSet<string> _seenLines = new();
+    private Regex _downPattern;
+    private Regex? _playerNamePattern;
+    private bool _disposed;
+
+    public event EventHandler<DownEvent>? DownDetected;
+
+    /// <summary>Every new line read from the log (debug panel source).</summary>
+    public event Action<LogLineInfo>? LogLineReceived;
+
+    public LogFileWatcher(AppConfig config, AppLogger logger)
+    {
+        _config = config;
+        _logger = logger;
+        _downPattern = CompilePattern(config.DownPatternRegex);
+        _playerNamePattern = config.PlayerNamePatternRegex is null
+            ? null
+            : CompilePattern(config.PlayerNamePatternRegex);
+    }
+
+    /// <summary>Default DBD log location; overridable for testing.</summary>
+    public static string DefaultLogPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "DeadByDaylight", "Saved", "Logs", "DeadByDaylight.log");
+
+    public string LogFilePath { get; set; } = DefaultLogPath;
+
+    public bool IsWatching { get; private set; }
+
+    public void StartWatching()
+    {
+        lock (_lock)
+        {
+            if (IsWatching || _disposed)
+            {
+                return;
+            }
+
+            try
+            {
+                var directory = Path.GetDirectoryName(LogFilePath);
+                if (directory is not null && Directory.Exists(directory))
+                {
+                    _watcher = new FileSystemWatcher(directory, Path.GetFileName(LogFilePath));
+                    _watcher.Changed += (_, _) => SafeProcessNewContent();
+                    _watcher.Created += (_, _) => SafeProcessNewContent();
+                    _watcher.Renamed += (_, _) => SafeProcessNewContent();
+                    _watcher.EnableRaisingEvents = true;
+                }
+                else
+                {
+                    _logger.Warn($"Log directory not found yet: {directory}. Polling only.");
+                }
+
+                _pollTimer = new System.Threading.Timer(
+                    _ => SafeProcessNewContent(), null, PollInterval, PollInterval);
+                IsWatching = true;
+                _logger.Info($"LogFileWatcher started: {LogFilePath}");
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Failed to start log watcher", ex);
+            }
+        }
+    }
+
+    public void StopWatching()
+    {
+        lock (_lock)
+        {
+            IsWatching = false;
+            _pollTimer?.Dispose();
+            _pollTimer = null;
+            _watcher?.Dispose();
+            _watcher = null;
+            CloseStream();
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            _disposed = true;
+            StopWatching();
+        }
+    }
+
+    private void SafeProcessNewContent()
+    {
+        try
+        {
+            ProcessNewContent();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Error processing log file", ex);
+            CloseStream();
+        }
+    }
+
+    private void ProcessNewContent()
+    {
+        lock (_lock)
+        {
+            if (_disposed || !File.Exists(LogFilePath))
+            {
+                CloseStream();
+                return;
+            }
+
+            long length;
+            try
+            {
+                length = new FileInfo(LogFilePath).Length;
+            }
+            catch (IOException)
+            {
+                return; // file busy; retry on next tick
+            }
+
+            if (_stream is null || length < _position)
+            {
+                // First open, or the file was rotated/truncated: restart from the
+                // end so old history is not replayed as new events.
+                CloseStream();
+                _stream = new FileStream(LogFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                _position = _stream.Seek(0, SeekOrigin.End);
+            }
+
+            if (length == _position)
+            {
+                return;
+            }
+
+            _stream.Seek(_position, SeekOrigin.Begin);
+            var buffer = new byte[length - _position];
+            int read = _stream.Read(buffer, 0, buffer.Length);
+            _position += read;
+
+            ProcessText(Encoding.UTF8.GetString(buffer, 0, read));
+        }
+    }
+
+    private void ProcessText(string text)
+    {
+        _leftover.Append(text);
+        var full = _leftover.ToString();
+        int lastNewline = full.LastIndexOf('\n');
+        if (lastNewline < 0)
+        {
+            return; // incomplete line; wait for more data
+        }
+
+        _leftover.Clear();
+        _leftover.Append(full[(lastNewline + 1)..]);
+
+        foreach (var rawLine in full[..lastNewline].Split('\n'))
+        {
+            var line = rawLine.TrimEnd('\r');
+            if (line.Length == 0)
+            {
+                continue;
+            }
+
+            if (!RememberLine(line))
+            {
+                continue; // duplicate from a rotated/rewatched file
+            }
+
+            HandleLine(line);
+        }
+    }
+
+    /// <summary>Content-based deduplication; bounded to avoid unbounded growth.</summary>
+    private bool RememberLine(string line)
+    {
+        if (!_seenLines.Add(line))
+        {
+            return false;
+        }
+
+        if (_seenLines.Count > MaxDeduplicationEntries)
+        {
+            _seenLines.Clear();
+        }
+
+        return true;
+    }
+
+    private void HandleLine(string line)
+    {
+        bool isMatch;
+        try
+        {
+            var match = _downPattern.Match(line);
+            isMatch = match.Success;
+
+            if (isMatch)
+            {
+                string? playerName = null;
+                if (_playerNamePattern is not null)
+                {
+                    var nameMatch = _playerNamePattern.Match(line);
+                    if (nameMatch.Success && nameMatch.Groups.Count > 1)
+                    {
+                        playerName = nameMatch.Groups[1].Value;
+                    }
+                }
+
+                DownDetected?.Invoke(this, new DownEvent
+                {
+                    DetectedAtUtc = DateTime.UtcNow,
+                    Source = "log",
+                    PlayerName = playerName,
+                });
+            }
+        }
+        catch (ArgumentException)
+        {
+            // Invalid user-supplied regex: log once per line batch instead of crashing.
+            _logger.Warn($"Regex error while matching log line: {_config.DownPatternRegex}");
+            isMatch = false;
+        }
+
+        LogLineReceived?.Invoke(new LogLineInfo(line, isMatch, DateTime.UtcNow));
+    }
+
+    private static Regex CompilePattern(string pattern) => new(pattern, RegexOptions.Compiled);
+
+    private void CloseStream()
+    {
+        _stream?.Dispose();
+        _stream = null;
+        _position = 0;
+        _leftover.Clear();
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Input\GlobalHotkeyService.cs ===
+using System;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Interop;
+using DbDTimer.Infrastructure.Logging;
+using DbDTimer.Infrastructure.Native;
+
+namespace DbDTimer.Infrastructure.Input;
+
+/// <summary>A registered global hotkey.</summary>
+public sealed record HotkeyRegistration(int Id, uint VirtualKey, uint Modifiers, bool Registered);
+
+/// <summary>
+/// Global hotkeys via RegisterHotKey/WM_HOTKEY (no keyboard/mouse hooks, so
+/// no input latency is added). All hotkeys are registered on one HWND and
+/// unregistered on Dispose.
+/// </summary>
+public sealed class GlobalHotkeyService : IDisposable
+{
+    // Hotkey ids, fixed so the debug panel can report them.
+    public const int IdToggleTimer = 1;
+    public const int IdResetTimer = 2;
+    public const int IdToggleOverlay = 3;
+
+    private readonly HwndSource _hookSource;
+    private readonly AppLogger _logger;
+    private readonly Dictionary<int, HotkeyRegistration> _registrations = new();
+    private bool _disposed;
+
+    /// <summary>Raised on the UI thread when a registered hotkey is pressed.</summary>
+    public event Action<int>? HotkeyPressed;
+
+    public GlobalHotkeyService(Window ownerWindow, AppLogger logger)
+    {
+        _logger = logger;
+        var handle = new WindowInteropHelper(ownerWindow).EnsureHandle();
+        _hookSource = HwndSource.FromHwnd(handle)
+            ?? throw new InvalidOperationException("Could not create hook source for window.");
+        _hookSource.AddHook(WndProc);
+    }
+
+    public IReadOnlyCollection<HotkeyRegistration> Registrations => _registrations.Values;
+
+    /// <summary>Registers a hotkey. Returns false when the combination is already taken.</summary>
+    public bool Register(int id, uint virtualKey, uint modifiers = NativeMethods.MOD_NOREPEAT)
+    {
+        if (_registrations.ContainsKey(id))
+        {
+            Unregister(id);
+        }
+
+        IntPtr handle = _hookSource.Handle;
+        bool ok = NativeMethods.RegisterHotKey(handle, id, modifiers, virtualKey);
+        _registrations[id] = new HotkeyRegistration(id, virtualKey, modifiers, ok);
+
+        if (!ok)
+        {
+            _logger.Warn($"RegisterHotKey failed for id={id}, vk=0x{virtualKey:X} (combination may be taken).");
+        }
+
+        return ok;
+    }
+
+    public void Unregister(int id)
+    {
+        if (_registrations.Remove(id, out var registration) && registration.Registered)
+        {
+            NativeMethods.UnregisterHotKey(_hookSource.Handle, id);
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        foreach (var id in new List<int>(_registrations.Keys))
+        {
+            Unregister(id);
+        }
+
+        _hookSource.RemoveHook(WndProc);
+        _disposed = true;
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == NativeMethods.WM_HOTKEY)
+        {
+            int id = wParam.ToInt32();
+            HotkeyPressed?.Invoke(id);
+            handled = true;
+        }
+
+        return IntPtr.Zero;
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Logging\AppLogger.cs ===
+using System.IO;
+
+namespace DbDTimer.Infrastructure.Logging;
+
+public enum LogLevel
+{
+    Debug,
+    Info,
+    Warn,
+    Error,
+}
+
+/// <summary>Minimal file logger writing to %APPDATA%\DbDTimer\logs\app.log.</summary>
+public sealed class AppLogger
+{
+    private readonly object _lock = new();
+
+    public static string LogDirectory =>
+        Path.Combine(Configuration.AppConfigStore.ConfigDirectory, "logs");
+
+    public void Debug(string message) => Write(LogLevel.Debug, message);
+
+    public void Info(string message) => Write(LogLevel.Info, message);
+
+    public void Warn(string message) => Write(LogLevel.Warn, message);
+
+    public void Error(string message, Exception? exception = null) =>
+        Write(LogLevel.Error, exception is null ? message : $"{message}: {exception}");
+
+    private void Write(LogLevel level, string message)
+    {
+        try
+        {
+            lock (_lock)
+            {
+                Directory.CreateDirectory(LogDirectory);
+                var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [{level}] {message}{Environment.NewLine}";
+                File.AppendAllText(Path.Combine(LogDirectory, "app.log"), line);
+            }
+        }
+        catch (IOException)
+        {
+            // Logging must never take the app down.
+        }
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Native\NativeMethods.cs ===
+using System;
+using System.Runtime.InteropServices;
+
+namespace DbDTimer.Infrastructure.Native;
+
+/// <summary>Win32 interop needed for hotkeys and the click-through overlay window.</summary>
+internal static class NativeMethods
+{
+    public const int WM_HOTKEY = 0x0312;
+
+    // Extended window styles
+    public const int GWL_EXSTYLE = -20;
+    public const int WS_EX_LAYERED = 0x00080000;
+    public const int WS_EX_TRANSPARENT = 0x00000020;
+    public const int WS_EX_TOOLWINDOW = 0x00000080;
+    public const int WS_EX_NOACTIVATE = 0x08000000;
+
+    // SetWindowPos
+    public static readonly IntPtr HWND_TOPMOST = new(-1);
+    public const uint SWP_NOMOVE = 0x0002;
+    public const uint SWP_NOSIZE = 0x0001;
+    public const uint SWP_NOACTIVATE = 0x0010;
+    public const uint SWP_SHOWWINDOW = 0x0040;
+
+    // MOD_* modifiers for RegisterHotKey
+    public const uint MOD_NOREPEAT = 0x4000;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool SetWindowPos(
+        IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Overlay\OverlayWindow.xaml ===
+<Window x:Class="DbDTimer.Infrastructure.Overlay.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DbDTimer Overlay"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        SizeToContent="WidthAndHeight"
+        Width="240">
+    <!-- Content is injected by the App (OverlayView). Win32 styles
+         (click-through, no focus, no taskbar entry) are applied in code-behind. -->
+    <ContentControl x:Name="HostContent"/>
+</Window>
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Overlay\OverlayWindow.xaml.cs ===
+using System;
+using System.Windows;
+using System.Windows.Interop;
+using DbDTimer.Infrastructure.Native;
+
+namespace DbDTimer.Infrastructure.Overlay;
+
+/// <summary>
+/// Click-through overlay window. Combines WPF AllowsTransparency with Win32
+/// extended styles:
+///   WS_EX_LAYERED    - required for transparency + per-pixel alpha
+///   WS_EX_TRANSPARENT - mouse clicks pass through to the game
+///   WS_EX_TOOLWINDOW  - hidden from taskbar and Alt+Tab
+///   WS_EX_NOACTIVATE  - never steals focus
+/// plus HWND_TOPMOST via SetWindowPos.
+/// NOTE: in exclusive fullscreen the game covers the overlay; use Borderless
+/// Windowed mode (platform limitation, documented in README).
+/// </summary>
+public partial class OverlayWindow : Window
+{
+    public OverlayWindow()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+
+        IntPtr handle = new WindowInteropHelper(this).Handle;
+        int exStyle = unchecked((int)NativeMethods.GetWindowLongPtr(handle, NativeMethods.GWL_EXSTYLE).ToInt64());
+        exStyle |= NativeMethods.WS_EX_LAYERED
+                    | NativeMethods.WS_EX_TRANSPARENT
+                    | NativeMethods.WS_EX_TOOLWINDOW
+                    | NativeMethods.WS_EX_NOACTIVATE;
+        NativeMethods.SetWindowLongPtr(handle, NativeMethods.GWL_EXSTYLE, (IntPtr)exStyle);
+
+        NativeMethods.SetWindowPos(
+            handle, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
+            NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
+    }
+
+    /// <summary>Host for overlay content injected by the App.</summary>
+    public System.Windows.Controls.ContentControl Host => HostContent;
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Persistence\SqliteMatchRepository.cs ===
+using System;
+using System.Collections.Generic;
+using DbDTimer.Core.Models;
+using DbDTimer.Core.Repositories;
+using Microsoft.Data.Sqlite;
+
+namespace DbDTimer.Infrastructure.Persistence;
+
+/// <summary>SQLite-backed match history (Microsoft.Data.Sqlite; no EF Core, per KISS).</summary>
+public sealed class SqliteMatchRepository : IMatchRepository
+{
+    private readonly string _connectionString;
+
+    public SqliteMatchRepository(string? databasePath = null)
+    {
+        databasePath ??= DefaultDatabasePath;
+        var directory = System.IO.Path.GetDirectoryName(databasePath)!;
+        System.IO.Directory.CreateDirectory(directory);
+        _connectionString = new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString();
+        EnsureCreated();
+    }
+
+    public static string DefaultDatabasePath => System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "DbDTimer", "dbdTimer.db");
+
+    private void EnsureCreated()
+    {
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS Matches (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                StartedAt TEXT NOT NULL,
+                FirstDownAt TEXT NULL,
+                TimeToFirstDownMs INTEGER NULL,
+                MapName TEXT NULL,
+                KillerName TEXT NULL,
+                Notes TEXT NULL
+            );
+            """;
+        command.ExecuteNonQuery();
+    }
+
+    public void Add(MatchRecord record)
+    {
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO Matches (StartedAt, FirstDownAt, TimeToFirstDownMs, MapName, KillerName, Notes)
+            VALUES ($startedAt, $firstDownAt, $timeToFirstDownMs, $mapName, $killerName, $notes);
+            """;
+        command.Parameters.AddWithValue("$startedAt", record.StartedAt.ToString("O"));
+        command.Parameters.AddWithValue("$firstDownAt",
+            record.FirstDownAt?.ToString("O") is string s ? s : (object)DBNull.Value);
+        command.Parameters.AddWithValue("$timeToFirstDownMs",
+            record.TimeToFirstDownMs is long ms ? ms : (object)DBNull.Value);
+        command.Parameters.AddWithValue("$mapName",
+            record.MapName ?? (object)DBNull.Value);
+        command.Parameters.AddWithValue("$killerName",
+            record.KillerName ?? (object)DBNull.Value);
+        command.Parameters.AddWithValue("$notes",
+            record.Notes ?? (object)DBNull.Value);
+        command.ExecuteNonQuery();
+    }
+
+    public IReadOnlyList<MatchRecord> GetAll()
+    {
+        var results = new List<MatchRecord>();
+        using var connection = OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT Id, StartedAt, FirstDownAt, TimeToFirstDownMs, MapName, KillerName, Notes
+            FROM Matches ORDER BY Id DESC;
+            """;
+
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            results.Add(new MatchRecord
+            {
+                Id = reader.GetInt32(0),
+                StartedAt = DateTime.Parse(reader.GetString(1)),
+                FirstDownAt = reader.IsDBNull(2) ? null : DateTime.Parse(reader.GetString(2)),
+                TimeToFirstDownMs = reader.IsDBNull(3) ? null : reader.GetInt64(3),
+                MapName = reader.IsDBNull(4) ? null : reader.GetString(4),
+                KillerName = reader.IsDBNull(5) ? null : reader.GetString(5),
+                Notes = reader.IsDBNull(6) ? null : reader.GetString(6),
+            });
+        }
+
+        return results;
+    }
+
+    private SqliteConnection OpenConnection()
+    {
+        var connection = new SqliteConnection(_connectionString);
+        connection.Open();
+        return connection;
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Infrastructure\Startup\AutostartService.cs ===
+using System;
+using Microsoft.Win32;
+
+namespace DbDTimer.Infrastructure.Startup;
+
+/// <summary>Toggles autostart with Windows via HKCU Run key.</summary>
+public static class AutostartService
+{
+    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string ValueName = "DbDTimer";
+
+    public static bool IsEnabled()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
+        return key?.GetValue(ValueName) is not null;
+    }
+
+    public static void SetEnabled(bool enabled)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath);
+        if (enabled)
+        {
+            var exePath = Environment.ProcessPath ?? System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+            if (exePath is not null)
+            {
+                key.SetValue(ValueName, $"\"{exePath}\"");
+            }
+        }
+        else
+        {
+            key.DeleteValue(ValueName, throwOnMissingValue: false);
+        }
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Tests\DbDTimer.Tests.csproj ===
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- Allows running net8.0 tests on newer installed runtimes (e.g. .NET 10). -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DbDTimer.Core\DbDTimer.Core.csproj" />
+  </ItemGroup>
+
+</Project>
+
+=== ФАЙЛ: src\DbDTimer.Tests\DownDetectorTests.cs ===
+using DbDTimer.Core.Services;
+
+namespace DbDTimer.Tests;
+
+public class DownDetectorTests
+{
+    private sealed class FakeDetector : IDownDetector
+    {
+        public event EventHandler<DbDTimer.Core.Models.DownEvent>? DownDetected;
+
+        public bool IsWatching { get; private set; }
+
+        public void StartWatching() => IsWatching = true;
+
+        public void StopWatching() => IsWatching = false;
+
+        public void Raise(string source) =>
+            DownDetected?.Invoke(this, new DbDTimer.Core.Models.DownEvent
+            {
+                DetectedAtUtc = DateTime.UtcNow,
+                Source = source,
+            });
+    }
+
+    [Fact]
+    public void ManualDetector_RaisesEvent()
+    {
+        var detector = new ManualDownDetector();
+        DbDTimer.Core.Models.DownEvent? received = null;
+        detector.DownDetected += (_, e) => received = e;
+
+        detector.TriggerDown("Player1");
+
+        Assert.NotNull(received);
+        Assert.Equal("manual", received!.Source);
+        Assert.Equal("Player1", received.PlayerName);
+    }
+
+    [Fact]
+    public void Composite_StartsAndStopsAllSources()
+    {
+        var a = new FakeDetector();
+        var b = new FakeDetector();
+        var composite = new CompositeDownDetector(new[] { a, b });
+
+        composite.StartWatching();
+        Assert.True(a.IsWatching && b.IsWatching);
+
+        composite.StopWatching();
+        Assert.False(a.IsWatching && b.IsWatching);
+    }
+
+    [Fact]
+    public void Composite_ForwardsDownFromAnySource()
+    {
+        var a = new FakeDetector();
+        var composite = new CompositeDownDetector(new[] { a });
+        int received = 0;
+        composite.DownDetected += (_, _) => received++;
+
+        composite.StartWatching();
+        a.Raise("log");
+
+        Assert.Equal(1, received);
+    }
+
+    [Fact]
+    public void Composite_DeduplicatesRapidDuplicates()
+    {
+        var a = new FakeDetector();
+        var b = new FakeDetector();
+        var composite = new CompositeDownDetector(new[] { a, b });
+        int received = 0;
+        composite.DownDetected += (_, _) => received++;
+
+        composite.StartWatching();
+        a.Raise("log");
+        b.Raise("manual"); // within dedup window -> suppressed
+
+        Assert.Equal(1, received);
+    }
+
+    [Fact]
+    public void ManualDetector_StartStop_AreNoOps()
+    {
+        var detector = new ManualDownDetector();
+        detector.StartWatching();
+        detector.StopWatching();
+        // Should not throw; nothing to assert beyond absence of exceptions.
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Tests\StatisticsServiceTests.cs ===
+using DbDTimer.Core.Models;
+using DbDTimer.Core.Services;
+
+namespace DbDTimer.Tests;
+
+public class StatisticsServiceTests
+{
+    private static MatchRecord Match(long? timeToFirstDownMs, string? map = null, string? killer = null) =>
+        new()
+        {
+            StartedAt = DateTime.UtcNow,
+            TimeToFirstDownMs = timeToFirstDownMs,
+            MapName = map,
+            KillerName = killer,
+        };
+
+    [Fact]
+    public void EmptyList_ReturnsNulls()
+    {
+        var result = new StatisticsService().Compute(Array.Empty<MatchRecord>());
+
+        Assert.Equal(0, result.TotalMatches);
+        Assert.Equal(0, result.MatchesWithDown);
+        Assert.Null(result.AverageTimeToFirstDownMs);
+        Assert.Null(result.MedianTimeToFirstDownMs);
+        Assert.Null(result.MinTimeToFirstDownMs);
+        Assert.Null(result.MaxTimeToFirstDownMs);
+    }
+
+    [Fact]
+    public void ComputesAverageMedianMinMax()
+    {
+        var matches = new[] { Match(100), Match(300), Match(200) };
+
+        var result = new StatisticsService().Compute(matches);
+
+        Assert.Equal(3, result.TotalMatches);
+        Assert.Equal(3, result.MatchesWithDown);
+        Assert.Equal(200, result.AverageTimeToFirstDownMs);
+        Assert.Equal(200, result.MedianTimeToFirstDownMs);
+        Assert.Equal(100, result.MinTimeToFirstDownMs);
+        Assert.Equal(300, result.MaxTimeToFirstDownMs);
+    }
+
+    [Fact]
+    public void MedianOfEvenCount_IsAverageOfMiddleTwo()
+    {
+        var matches = new[] { Match(100), Match(200), Match(300), Match(400) };
+
+        var result = new StatisticsService().Compute(matches);
+
+        Assert.Equal(250, result.MedianTimeToFirstDownMs);
+    }
+
+    [Fact]
+    public void MatchesWithoutDown_AreExcludedFromTimeStats()
+    {
+        var matches = new[] { Match(100), Match(null), Match(300) };
+
+        var result = new StatisticsService().Compute(matches);
+
+        Assert.Equal(3, result.TotalMatches);
+        Assert.Equal(2, result.MatchesWithDown);
+        Assert.Equal(200, result.AverageTimeToFirstDownMs);
+    }
+
+    [Fact]
+    public void GroupsByMapAndKiller()
+    {
+        var matches = new[]
+        {
+            Match(100, map: "Oak Lodge", killer: "Trapper"),
+            Match(300, map: "Oak Lodge", killer: "Trapper"),
+            Match(200, map: "MacMillan", killer: "Wraith"),
+        };
+
+        var result = new StatisticsService().Compute(matches);
+
+        Assert.Equal(2, result.ByMap.Count);
+        Assert.Equal("Oak Lodge", result.ByMap[0].Name); // most frequent first
+        Assert.Equal(2, result.ByMap[0].Count);
+        Assert.Equal(200, result.ByMap[0].AverageTimeToFirstDownMs);
+
+        Assert.Equal("Trapper", result.ByKiller[0].Name);
+        Assert.Equal(2, result.ByKiller[0].Count);
+    }
+
+    [Fact]
+    public void NullMapsAndKillers_AreNotGrouped()
+    {
+        var matches = new[] { Match(100), Match(200, map: null, killer: null) };
+
+        var result = new StatisticsService().Compute(matches);
+
+        Assert.Empty(result.ByMap);
+        Assert.Empty(result.ByKiller);
+    }
+}
+
+=== ФАЙЛ: src\DbDTimer.Tests\TimerServiceTests.cs ===
+using DbDTimer.Core.Models;
+using DbDTimer.Core.Services;
+
+namespace DbDTimer.Tests;
+
+public class TimerServiceTests
+{
+    private static DownEvent AnyDown() => new() { DetectedAtUtc = DateTime.UtcNow, Source = "test" };
+
+    [Fact]
+    public void NewService_IsIdle_ZeroElapsed()
+    {
+        var timer = new TimerService();
+
+        Assert.Equal(TimerState.Idle, timer.State);
+        Assert.Equal(TimeSpan.Zero, timer.Elapsed);
+        Assert.Null(timer.TimeToFirstDown);
+    }
+
+    [Fact]
+    public void Start_TransitionsToRunning_AndElapsedGrows()
+    {
+        var timer = new TimerService();
+
+        timer.Start();
+
+        Assert.Equal(TimerState.Running, timer.State);
+        Thread.Sleep(50);
+        Assert.True(timer.Elapsed > TimeSpan.Zero);
+    }
+
+    [Fact]
+    public void Pause_FreezesElapsed()
+    {
+        var timer = new TimerService();
+        timer.Start();
+        Thread.Sleep(30);
+        timer.Pause();
+
+        var frozen = timer.Elapsed;
+        Thread.Sleep(30);
+
+        Assert.Equal(TimerState.Paused, timer.State);
+        Assert.Equal(frozen, timer.Elapsed);
+    }
+
+    [Fact]
+    public void PauseAfterResume_KeepsAccumulatedTime()
+    {
+        var timer = new TimerService();
+        timer.Start();
+        Thread.Sleep(20);
+        timer.Pause();
+        timer.Start(); // resume
+        Thread.Sleep(20);
+        timer.Pause();
+
+        Assert.True(timer.Elapsed >= TimeSpan.FromMilliseconds(40));
+    }
+
+    [Fact]
+    public void Reset_ReturnsToIdleAndClearsEverything()
+    {
+        var timer = new TimerService();
+        timer.Start();
+        timer.NotifyDown(AnyDown());
+        timer.Reset();
+
+        Assert.Equal(TimerState.Idle, timer.State);
+        Assert.Equal(TimeSpan.Zero, timer.Elapsed);
+        Assert.Null(timer.TimeToFirstDown);
+    }
+
+    [Fact]
+    public void StartAfterStop_ResetsPreviousMatchState()
+    {
+        var timer = new TimerService();
+        timer.Start();
+        Thread.Sleep(20);
+        timer.NotifyDown(AnyDown());
+        timer.Stop();
+
+        timer.Start();
+
+        Assert.Equal(TimerState.Running, timer.State);
+        Assert.Null(timer.TimeToFirstDown);
+        Assert.True(timer.Elapsed < TimeSpan.FromMilliseconds(20));
+    }
+
+    [Fact]
+    public void NotifyDown_RecordsFirstDownOnlyOnce()
+    {
+        var timer = new TimerService();
+        timer.Start();
+        Thread.Sleep(20);
+        timer.NotifyDown(AnyDown());
+
+        var first = timer.TimeToFirstDown;
+        Assert.NotNull(first);
+
+        Thread.Sleep(30);
+        timer.NotifyDown(AnyDown());
+
+        Assert.Equal(first, timer.TimeToFirstDown);
+    }
+
+    [Fact]
+    public void StateChanged_RaisedOnTransitions()
+    {
+        var timer = new TimerService();
+        var transitions = new List<TimerState>();
+        timer.StateChanged += (_, _) => transitions.Add(timer.State);
+
+        timer.Start();
+        timer.Pause();
+        timer.Start();
+        timer.Stop();
+
+        Assert.Equal(
+            new[] { TimerState.Running, TimerState.Paused, TimerState.Running, TimerState.Stopped },
+            transitions);
+    }
+
+    [Fact]
+    public void Pause_WhenNotRunning_IsNoOp()
+    {
+        var timer = new TimerService();
+
+        timer.Pause();
+        timer.Stop();
+
+        Assert.Equal(TimerState.Idle, timer.State);
+    }
+}
+
+=== КОНТРОЛЬНЫЕ ВОПРОСЫ (ответь на все, кратко) ===
+1. О чём проект DbDTimer и какая у него ключевая метрика?
+2. Назови три слоя архитектуры и направление зависимостей между ними.
+3. Какие принципы программирования и правила именования ты обязан соблюдать?
+4. Какие горячие клавиши и что они делают? Как оверлей проходит клии насквозь (какие Win32-стили)?
+5. Почему regex падения — плейсхолдер и как его правильно настраивать? Почему нужен Borderless Windowed?
+6. Какие команды запускаешь после каждой правки и в каком формате пишешь коммиты?
+7. Что нельзя трогать: RollForward, слои, composite-дедупликацию 2 сек, low-level хуки?
+
+Подтверди, что всё понял, и жди от меня первую задачу по улучшению программы.
