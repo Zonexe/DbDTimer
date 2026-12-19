@@ -1,5 +1,7 @@
-namespace DbDTimer.Infrastructure.Configuration;
 
+using DbDTimer.Core.Models;
+
+namespace DbDTimer.Infrastructure.Configuration;
 /// <summary>
 /// Application settings persisted as JSON in %APPDATA%\DbDTimer\config.json.
 /// The down-detection regex lives here so it can be adapted after manual
@@ -21,6 +23,15 @@ public sealed class AppConfig
     public bool AutostartWithWindows { get; set; }
 
     public bool MainWindowOnTop { get; set; }
+
+    /// <summary>Автоматически останавливать таймер при подтверждении первого падения (удобно для 1v1).</summary>
+    public bool AutoStopOnFirstDown { get; set; } = true;
+
+    /// <summary>Откалиброванная область индикатора состояния выжившего на HUD.</summary>
+    public HudRegion? HudRegion { get; set; }
+
+    /// <summary>Настройки частоты, порога уверенности и подтверждения кадров для детектора HUD.</summary>
+    public HudDetectionSettings HudDetection { get; set; } = new();
 }
 
 public sealed class HotkeyConfig

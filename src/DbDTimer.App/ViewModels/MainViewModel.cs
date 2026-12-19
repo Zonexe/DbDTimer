@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Media;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using DbDTimer.App.Common;
 using DbDTimer.Core.Formatting;
@@ -25,6 +27,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly IMatchRepository _repository;
     private readonly ManualDownDetector _manualDetector;
     private readonly LogFileWatcher _logWatcher;
+    private readonly IFrameSource _frameSource;
     private readonly IDownDetector _downSource;
     private readonly AppConfig _config;
     private readonly AppConfigStore _configStore;
@@ -32,6 +35,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly Dispatcher _dispatcher;
 
     private readonly DispatcherTimer _uiTimer;
+    private readonly DispatcherTimer _previewTimer;
     private DateTime _matchStartedAt;
 
     public MainViewModel(
@@ -39,6 +43,7 @@ public sealed class MainViewModel : ViewModelBase
         IMatchRepository repository,
         ManualDownDetector manualDetector,
         LogFileWatcher logWatcher,
+        IFrameSource frameSource,
         IDownDetector downSource,
         AppConfig config,
         AppConfigStore configStore,
@@ -49,6 +54,7 @@ public sealed class MainViewModel : ViewModelBase
         _repository = repository;
         _manualDetector = manualDetector;
         _logWatcher = logWatcher;
+        _frameSource = frameSource;
         _downSource = downSource;
         _config = config;
         _configStore = configStore;
@@ -63,6 +69,8 @@ public sealed class MainViewModel : ViewModelBase
         SimulateDownCommand = new RelayCommand(() => _manualDetector.TriggerDown("manual"));
         ToggleOverlayCommand = new RelayCommand(ToggleOverlay);
         RefreshHotkeysCommand = new RelayCommand(RefreshHotkeyStatus);
+        CalibrateHudCommand = new RelayCommand(() => CalibrateHudRequested?.Invoke());
+        ToggleHudPreviewCommand = new RelayCommand(ToggleHudPreview);
 
         _timer.StateChanged += OnTimerStateChanged;
         _timer.DownRecorded += OnDownRecorded;
@@ -85,6 +93,13 @@ public sealed class MainViewModel : ViewModelBase
         _uiTimer.Tick += (_, _) => RefreshTimerText();
         _uiTimer.Start();
 
+        _previewTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromMilliseconds(100),
+        };
+        _previewTimer.Tick += (_, _) => UpdateHudPreview();
+        HudRegionText = FormatHudRegion(_config.HudRegion);
+
         LogFilePathText = _logWatcher.LogFilePath;
         WatcherStatusText = "остановлен";
         // Starts all merged sources (log watcher + manual) and wires their handlers.
@@ -106,6 +121,11 @@ public sealed class MainViewModel : ViewModelBase
 
     /// <summary>Raised when the overlay visibility should be toggled (App owns the window).</summary>
     public event Action? OverlayToggleRequested;
+    public RelayCommand CalibrateHudCommand { get; }
+    public RelayCommand ToggleHudPreviewCommand { get; }
+
+    /// <summary>Вызывается, когда нужно открыть окно калибровки области HUD.</summary>
+    public event Action? CalibrateHudRequested;
 
     /// <summary>Set by the App after the main window handle exists.</summary>
     public GlobalHotkeyService? Hotkeys { get; set; }
@@ -117,6 +137,10 @@ public sealed class MainViewModel : ViewModelBase
     private string _lastDownText = "—";
     private string _logFilePathText = "";
     private string _watcherStatusText = "";
+    private string _hudRegionText = "не задана";
+    private string _captureStatusText = "превью выключено";
+    private ImageSource? _hudPreviewImage;
+    private bool _isHudPreviewRunning;
     private bool _topmost;
     private bool _autostart;
 
@@ -160,6 +184,30 @@ public sealed class MainViewModel : ViewModelBase
     {
         get => _watcherStatusText;
         set => SetField(ref _watcherStatusText, value);
+    }
+
+    public string HudRegionText
+    {
+        get => _hudRegionText;
+        set => SetField(ref _hudRegionText, value);
+    }
+
+    public string CaptureStatusText
+    {
+        get => _captureStatusText;
+        set => SetField(ref _captureStatusText, value);
+    }
+
+    public ImageSource? HudPreviewImage
+    {
+        get => _hudPreviewImage;
+        set => SetField(ref _hudPreviewImage, value);
+    }
+
+    public bool IsHudPreviewRunning
+    {
+        get => _isHudPreviewRunning;
+        set => SetField(ref _isHudPreviewRunning, value);
     }
 
     public bool Topmost
@@ -280,6 +328,76 @@ public sealed class MainViewModel : ViewModelBase
 
     public void ToggleOverlay() => OverlayToggleRequested?.Invoke();
 
+    public void SetHudRegion(HudRegion region)
+    {
+        _config.HudRegion = region;
+        _configStore.Save(_config);
+        HudRegionText = FormatHudRegion(region);
+        _logger.Info($"Область HUD сохранена: {HudRegionText}");
+        UpdateHudPreview();
+    }
+
+    public void ToggleHudPreview()
+    {
+        if (IsHudPreviewRunning)
+        {
+            _previewTimer.Stop();
+            IsHudPreviewRunning = false;
+            CaptureStatusText = "превью выключено";
+            _logger.Info("Превью области HUD остановлено");
+            return;
+        }
+
+        if (_config.HudRegion is not { IsValid: true })
+        {
+            CaptureStatusText = "сначала выполните калибровку области HUD";
+            _logger.Warn("Попытка включить превью HUD без калибровки области");
+            return;
+        }
+
+        IsHudPreviewRunning = true;
+        UpdateHudPreview();
+        _previewTimer.Start();
+        _logger.Info("Превью области HUD запущено");
+    }
+
+    private void UpdateHudPreview()
+    {
+        var region = _config.HudRegion;
+        if (region is not { IsValid: true })
+        {
+            CaptureStatusText = "область HUD не откалибрована";
+            return;
+        }
+
+        var frame = _frameSource.CaptureFrame(region);
+        if (frame is null)
+        {
+            CaptureStatusText = _frameSource.StatusWarning ?? "не удалось захватить кадр";
+            return;
+        }
+
+        // PixelFormats.Bgr32 игнорирует альфа-байт от BitBlt (иначе картинка может быть прозрачной).
+        var bitmap = BitmapSource.Create(
+            frame.Width,
+            frame.Height,
+            96,
+            96,
+            PixelFormats.Bgr32,
+            null,
+            frame.BgraPixels,
+            frame.Stride);
+        bitmap.Freeze();
+
+        HudPreviewImage = bitmap;
+        CaptureStatusText = $"активно ({frame.Width}×{frame.Height})";
+    }
+
+    private static string FormatHudRegion(HudRegion? region) =>
+        region is { IsValid: true }
+            ? $"X={region.X}, Y={region.Y}, {region.Width}×{region.Height} (экран {region.ReferenceWidth}×{region.ReferenceHeight})"
+            : "не задана";
+
     public void RefreshHotkeyStatus()
     {
         if (Hotkeys is null)
@@ -330,7 +448,7 @@ public sealed class MainViewModel : ViewModelBase
             }
         });
     }
-    //-----------------------------------------------------------------------------------------------------------------------------------------
+
     private void OnBinaryDetectedChanged(bool isBinary)
     {
         _dispatcher.BeginInvoke(() =>
@@ -369,7 +487,6 @@ public sealed class MainViewModel : ViewModelBase
         LogLevel.Error => "Ошибка",
         _ => level.ToString(),
     };
-    //-----------------------------------------------------------------------------------------------------------------------------------------
 
     private void RefreshTimerText()
     {
