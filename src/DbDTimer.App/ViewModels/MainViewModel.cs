@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Media;
 using System.Windows;
 using System.Windows.Media;
@@ -9,6 +10,7 @@ using DbDTimer.Core.Formatting;
 using DbDTimer.Core.Models;
 using DbDTimer.Core.Repositories;
 using DbDTimer.Core.Services;
+using DbDTimer.Infrastructure.Capture;
 using DbDTimer.Infrastructure.Configuration;
 using DbDTimer.Infrastructure.Detection;
 using DbDTimer.Infrastructure.Input;
@@ -28,6 +30,11 @@ public sealed class MainViewModel : ViewModelBase
     private readonly ManualDownDetector _manualDetector;
     private readonly LogFileWatcher _logWatcher;
     private readonly IFrameSource _frameSource;
+    private readonly HudDownDetector _hudDetector;
+    private readonly HudTemplateStorage _templateStorage;
+    private IReadOnlyList<HudTemplate> _loadedTemplates = Array.Empty<HudTemplate>();
+    private volatile HudFrame? _lastCapturedFrame;
+    private DateTime _lastHudUiUpdateUtc;
     private readonly IDownDetector _downSource;
     private readonly AppConfig _config;
     private readonly AppConfigStore _configStore;
@@ -35,7 +42,6 @@ public sealed class MainViewModel : ViewModelBase
     private readonly Dispatcher _dispatcher;
 
     private readonly DispatcherTimer _uiTimer;
-    private readonly DispatcherTimer _previewTimer;
     private DateTime _matchStartedAt;
 
     public MainViewModel(
@@ -44,6 +50,8 @@ public sealed class MainViewModel : ViewModelBase
         ManualDownDetector manualDetector,
         LogFileWatcher logWatcher,
         IFrameSource frameSource,
+        HudDownDetector hudDetector,
+        HudTemplateStorage templateStorage,
         IDownDetector downSource,
         AppConfig config,
         AppConfigStore configStore,
@@ -55,6 +63,8 @@ public sealed class MainViewModel : ViewModelBase
         _manualDetector = manualDetector;
         _logWatcher = logWatcher;
         _frameSource = frameSource;
+        _hudDetector = hudDetector;
+        _templateStorage = templateStorage;
         _downSource = downSource;
         _config = config;
         _configStore = configStore;
@@ -71,6 +81,9 @@ public sealed class MainViewModel : ViewModelBase
         RefreshHotkeysCommand = new RelayCommand(RefreshHotkeyStatus);
         CalibrateHudCommand = new RelayCommand(() => CalibrateHudRequested?.Invoke());
         ToggleHudPreviewCommand = new RelayCommand(ToggleHudPreview);
+        SaveHudTemplateCommand = new RelayCommand(SaveHudTemplate);
+        ReloadTemplatesCommand = new RelayCommand(ReloadTemplates);
+        OpenTemplatesFolderCommand = new RelayCommand(OpenTemplatesFolder);
 
         _timer.StateChanged += OnTimerStateChanged;
         _timer.DownRecorded += OnDownRecorded;
@@ -93,12 +106,12 @@ public sealed class MainViewModel : ViewModelBase
         _uiTimer.Tick += (_, _) => RefreshTimerText();
         _uiTimer.Start();
 
-        _previewTimer = new DispatcherTimer(DispatcherPriority.Background)
-        {
-            Interval = TimeSpan.FromMilliseconds(100),
-        };
-        _previewTimer.Tick += (_, _) => UpdateHudPreview();
         HudRegionText = FormatHudRegion(_config.HudRegion);
+
+        _loadedTemplates = _templateStorage.LoadAll();
+        TemplatesCountText = $"шаблонов: {_loadedTemplates.Count}";
+        _hudDetector.UpdateConfiguration(_config.HudRegion, _loadedTemplates);
+        _hudDetector.FrameAnalyzed += OnHudFrameAnalyzed;
 
         LogFilePathText = _logWatcher.LogFilePath;
         WatcherStatusText = "остановлен";
@@ -123,6 +136,18 @@ public sealed class MainViewModel : ViewModelBase
     public event Action? OverlayToggleRequested;
     public RelayCommand CalibrateHudCommand { get; }
     public RelayCommand ToggleHudPreviewCommand { get; }
+    public RelayCommand SaveHudTemplateCommand { get; }
+    public RelayCommand ReloadTemplatesCommand { get; }
+    public RelayCommand OpenTemplatesFolderCommand { get; }
+
+    public IReadOnlyList<SurvivorHudState> TemplateStates { get; } = new[]
+    {
+        SurvivorHudState.Healthy,
+        SurvivorHudState.Injured,
+        SurvivorHudState.Dying,
+        SurvivorHudState.Carried,
+        SurvivorHudState.Hooked,
+    };
 
     /// <summary>Вызывается, когда нужно открыть окно калибровки области HUD.</summary>
     public event Action? CalibrateHudRequested;
@@ -141,6 +166,12 @@ public sealed class MainViewModel : ViewModelBase
     private string _captureStatusText = "превью выключено";
     private ImageSource? _hudPreviewImage;
     private bool _isHudPreviewRunning;
+    private string _hudStateText = "Не определено";
+    private string _hudConfidenceText = "—";
+    private string _hudWarningText = "";
+    private string _templatesCountText = "шаблонов: 0";
+    private SurvivorHudState _selectedTemplateState = SurvivorHudState.Dying;
+    private bool _autoStopOnFirstDown = true;
     private bool _topmost;
     private bool _autostart;
 
@@ -210,6 +241,50 @@ public sealed class MainViewModel : ViewModelBase
         set => SetField(ref _isHudPreviewRunning, value);
     }
 
+    public string HudStateText
+    {
+        get => _hudStateText;
+        set => SetField(ref _hudStateText, value);
+    }
+
+    public string HudConfidenceText
+    {
+        get => _hudConfidenceText;
+        set => SetField(ref _hudConfidenceText, value);
+    }
+
+    public string HudWarningText
+    {
+        get => _hudWarningText;
+        set => SetField(ref _hudWarningText, value);
+    }
+
+    public string TemplatesCountText
+    {
+        get => _templatesCountText;
+        set => SetField(ref _templatesCountText, value);
+    }
+
+    public SurvivorHudState SelectedTemplateState
+    {
+        get => _selectedTemplateState;
+        set => SetField(ref _selectedTemplateState, value);
+    }
+
+    public bool AutoStopOnFirstDown
+    {
+        get => _autoStopOnFirstDown;
+        set
+        {
+            if (SetField(ref _autoStopOnFirstDown, value))
+            {
+                _config.AutoStopOnFirstDown = value;
+                _configStore.Save(_config);
+                _logger.Info($"Автостоп при первом падении: {(value ? "включён" : "выключен")}");
+            }
+        }
+    }
+
     public bool Topmost
     {
         get => _topmost;
@@ -259,6 +334,8 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(Topmost));
         _autostart = AutostartService.IsEnabled();
         OnPropertyChanged(nameof(Autostart));
+        _autoStopOnFirstDown = _config.AutoStopOnFirstDown;
+        OnPropertyChanged(nameof(AutoStopOnFirstDown));
     }
 
     public void StartPauseToggle()
@@ -275,6 +352,7 @@ public sealed class MainViewModel : ViewModelBase
             if (isFreshMatch)
             {
                 _matchStartedAt = DateTime.UtcNow;
+                _hudDetector.ResetTracker();
             }
 
             _timer.Start();
@@ -288,6 +366,7 @@ public sealed class MainViewModel : ViewModelBase
     public void ResetTimer()
     {
         _timer.Reset();
+        _hudDetector.ResetTracker();
         LastDownText = "—";
         _logger.Info("Таймер сброшен");
     }
@@ -333,15 +412,15 @@ public sealed class MainViewModel : ViewModelBase
         _config.HudRegion = region;
         _configStore.Save(_config);
         HudRegionText = FormatHudRegion(region);
+        _hudDetector.UpdateConfiguration(region, _loadedTemplates);
         _logger.Info($"Область HUD сохранена: {HudRegionText}");
-        UpdateHudPreview();
+        UpdateHudPreviewOnce();
     }
 
     public void ToggleHudPreview()
     {
         if (IsHudPreviewRunning)
         {
-            _previewTimer.Stop();
             IsHudPreviewRunning = false;
             CaptureStatusText = "превью выключено";
             _logger.Info("Превью области HUD остановлено");
@@ -356,12 +435,56 @@ public sealed class MainViewModel : ViewModelBase
         }
 
         IsHudPreviewRunning = true;
-        UpdateHudPreview();
-        _previewTimer.Start();
+        UpdateHudPreviewOnce();
         _logger.Info("Превью области HUD запущено");
     }
 
-    private void UpdateHudPreview()
+    public void SaveHudTemplate()
+    {
+        var region = _config.HudRegion;
+        if (region is not { IsValid: true })
+        {
+            CaptureStatusText = "сначала выполните калибровку области HUD";
+            _logger.Warn("Не удалось сохранить шаблон: область HUD не откалибрована");
+            return;
+        }
+
+        var frame = _frameSource.CaptureFrame(region) ?? _lastCapturedFrame;
+        if (frame is null)
+        {
+            CaptureStatusText = _frameSource.StatusWarning ?? "нет кадра для сохранения шаблона";
+            _logger.Warn($"Не удалось сохранить шаблон: {CaptureStatusText}");
+            return;
+        }
+
+        _templateStorage.SaveTemplate(SelectedTemplateState, frame);
+        ReloadTemplates();
+    }
+
+    public void ReloadTemplates()
+    {
+        _loadedTemplates = _templateStorage.LoadAll();
+        TemplatesCountText = $"шаблонов: {_loadedTemplates.Count}";
+        _hudDetector.UpdateConfiguration(_config.HudRegion, _loadedTemplates);
+    }
+
+    public void OpenTemplatesFolder()
+    {
+        try
+        {
+            _templateStorage.EnsureDirectory();
+            Process.Start(new ProcessStartInfo(HudTemplateStorage.TemplatesDirectory)
+            {
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Не удалось открыть папку шаблонов HUD", ex);
+        }
+    }
+
+    private void UpdateHudPreviewOnce()
     {
         var region = _config.HudRegion;
         if (region is not { IsValid: true })
@@ -377,6 +500,46 @@ public sealed class MainViewModel : ViewModelBase
             return;
         }
 
+        _lastCapturedFrame = frame;
+        SetPreviewBitmap(frame);
+        CaptureStatusText = $"активно ({frame.Width}×{frame.Height})";
+    }
+
+    private void OnHudFrameAnalyzed(HudDetectionResult result, HudFrame? frame, string? warning)
+    {
+        if (frame is not null)
+        {
+            _lastCapturedFrame = frame;
+        }
+
+        var now = DateTime.UtcNow;
+        if ((now - _lastHudUiUpdateUtc).TotalMilliseconds < 100)
+        {
+            return;
+        }
+
+        _lastHudUiUpdateUtc = now;
+
+        _dispatcher.BeginInvoke(() =>
+        {
+            HudStateText = FormatHudState(result.State);
+            HudConfidenceText = result.Confidence > 0 ? $"{result.Confidence * 100:0}%" : "—";
+            HudWarningText = warning ?? "";
+
+            if (IsHudPreviewRunning && frame is not null)
+            {
+                SetPreviewBitmap(frame);
+                CaptureStatusText = $"активно ({frame.Width}×{frame.Height})";
+            }
+            else if (warning is not null)
+            {
+                CaptureStatusText = warning;
+            }
+        });
+    }
+
+    private void SetPreviewBitmap(HudFrame frame)
+    {
         // PixelFormats.Bgr32 игнорирует альфа-байт от BitBlt (иначе картинка может быть прозрачной).
         var bitmap = BitmapSource.Create(
             frame.Width,
@@ -388,10 +551,18 @@ public sealed class MainViewModel : ViewModelBase
             frame.BgraPixels,
             frame.Stride);
         bitmap.Freeze();
-
         HudPreviewImage = bitmap;
-        CaptureStatusText = $"активно ({frame.Width}×{frame.Height})";
     }
+
+    private static string FormatHudState(SurvivorHudState state) => state switch
+    {
+        SurvivorHudState.Healthy => "Здоров",
+        SurvivorHudState.Injured => "Ранен",
+        SurvivorHudState.Dying => "Падение (Dying)",
+        SurvivorHudState.Carried => "На плече",
+        SurvivorHudState.Hooked => "На крюке",
+        _ => "Не определено",
+    };
 
     private static string FormatHudRegion(HudRegion? region) =>
         region is { IsValid: true }
@@ -426,6 +597,13 @@ public sealed class MainViewModel : ViewModelBase
                                        $"(источник: {downEvent.Source}" +
                                        $"{(downEvent.PlayerName is null ? "" : $", игрок: {downEvent.PlayerName}")})";
             _logger.Info($"Зафиксировано первое падение: {LastDownText}");
+
+            if (AutoStopOnFirstDown && _timer.State == TimerState.Running)
+            {
+                _timer.Stop();
+                _logger.Info($"Таймер автоматически остановлен ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
+            }
+
             SystemSounds.Exclamation.Play();
         });
     }
