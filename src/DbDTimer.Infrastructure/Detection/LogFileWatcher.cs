@@ -69,7 +69,7 @@ public sealed class LogFileWatcher : IDownDetector
 
     public string LogFilePath { get; set; } = DefaultLogPath;
 
-public bool IsWatching { get; private set; }
+    public bool IsWatching { get; private set; }
 
     /// <summary>True, если в логе игры обнаружены бинарные/зашифрованные данные.</summary>
     public bool IsBinaryDetected { get; private set; }
@@ -97,7 +97,7 @@ public bool IsWatching { get; private set; }
                     _watcher.Renamed += (_, _) => SafeProcessNewContent();
                     _watcher.EnableRaisingEvents = true;
                 }
-else
+                else
                 {
                     _logger.Warn($"Папка логов игры пока не найдена: {directory}. Используется только опрос по таймеру.");
                 }
@@ -136,7 +136,7 @@ else
         }
     }
 
-private void SafeProcessNewContent()
+    private void SafeProcessNewContent()
     {
         try
         {
@@ -149,7 +149,7 @@ private void SafeProcessNewContent()
         }
     }
 
-private void ProcessNewContent()
+    private void ProcessNewContent()
     {
         bool? binaryStateChanged = null;
 
