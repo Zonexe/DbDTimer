@@ -26,9 +26,19 @@
                     <TextBlock Grid.Row="1" Text="{Binding FirstDownText}"
                                FontFamily="Consolas" FontSize="18"
                                Foreground="#B22222" HorizontalAlignment="Center" Margin="0,6"/>
-                    <TextBlock Grid.Row="2" Text="{Binding StatusText}"
-                               FontSize="13" Foreground="#9A9A9A"
-                               HorizontalAlignment="Center" Margin="0,0,0,14"/>
+
+                    <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,14">
+                        <TextBlock Text="{Binding StatusText}"
+                                   FontSize="13" Foreground="#9A9A9A"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock FontSize="12" Foreground="#9A9A9A" HorizontalAlignment="Center" Margin="0,4,0,0">
+                            <Run Text="HUD: "/><Run Text="{Binding HudStateText, Mode=OneWay}" Foreground="#F2F2F2"/>
+                            <Run Text=" ("/><Run Text="{Binding HudConfidenceText, Mode=OneWay}"/><Run Text=")"/>
+                        </TextBlock>
+                        <TextBlock Text="{Binding HudWarningText, Mode=OneWay}"
+                                   FontSize="11" Foreground="#D4A017"
+                                   HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
 
                     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center">
                         <Button Content="Старт / Пауза" Style="{StaticResource PrimaryButton}"
@@ -46,6 +56,8 @@
                                   IsChecked="{Binding Topmost}"/>
                         <CheckBox Content="Автозапуск с Windows"
                                   IsChecked="{Binding Autostart}"/>
+                        <CheckBox Content="Автостоп при первом падении (1v1)"
+                                  IsChecked="{Binding AutoStopOnFirstDown}"/>
                         <TextBlock Foreground="#9A9A9A" Margin="4,8,4,0"
                                    Text="Хоткеи: F8 — старт/пауза, F9 — сброс, F10 — оверлей"/>
                     </StackPanel>
@@ -107,6 +119,22 @@
                                    Stretch="Uniform"
                                    RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                         </Border>
+                        <WrapPanel Margin="0,6,0,0" VerticalAlignment="Center">
+                            <ComboBox Width="115" Margin="0,4,6,4" Padding="6,4"
+                                      ItemsSource="{Binding TemplateStates}"
+                                      SelectedItem="{Binding SelectedTemplateState}"/>
+                            <Button Content="Сохранить кадр как шаблон" Style="{StaticResource BaseButton}"
+                                    Command="{Binding SaveHudTemplateCommand}"/>
+                            <Button Content="Перезагрузить шаблоны" Style="{StaticResource BaseButton}"
+                                    Command="{Binding ReloadTemplatesCommand}"/>
+                            <Button Content="Папка шаблонов" Style="{StaticResource BaseButton}"
+                                    Command="{Binding OpenTemplatesFolderCommand}"/>
+                        </WrapPanel>
+                        <TextBlock Foreground="#9A9A9A" TextWrapping="Wrap">
+                            <Run Text="Состояние HUD: "/><Run Text="{Binding HudStateText, Mode=OneWay}"/>
+                            <Run Text=" ("/><Run Text="{Binding HudConfidenceText, Mode=OneWay}"/><Run Text="), "/>
+                            <Run Text="{Binding TemplatesCountText, Mode=OneWay}"/>
+                        </TextBlock>
                     </StackPanel>
 
                     <DataGrid Grid.Row="2" ItemsSource="{Binding AppLogLines}"

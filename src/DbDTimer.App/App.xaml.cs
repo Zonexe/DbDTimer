@@ -51,9 +51,16 @@ public partial class App : System.Windows.Application
             .AddSingleton<ManualDownDetector>()
             .AddSingleton<LogFileWatcher>()
             .AddSingleton<IFrameSource, ScreenRegionFrameSource>()
-            // Single merged down source: deduplication between log and manual triggers.
+            .AddSingleton<ITemplateMatcher, NormalizedTemplateMatcher>()
+            .AddSingleton<HudTemplateStorage>()
+            .AddSingleton<HudDownDetector>(sp => new HudDownDetector(
+                sp.GetRequiredService<IFrameSource>(),
+                sp.GetRequiredService<ITemplateMatcher>(),
+                sp.GetRequiredService<AppConfig>().HudDetection))
+            // Единый объединённый источник падений с дедупликацией между HUD, логом и ручной симуляцией.
             .AddSingleton<IDownDetector>(sp => new CompositeDownDetector(new IDownDetector[]
             {
+                sp.GetRequiredService<HudDownDetector>(),
                 sp.GetRequiredService<LogFileWatcher>(),
                 sp.GetRequiredService<ManualDownDetector>(),
             }))
@@ -254,6 +261,7 @@ public partial class App : System.Windows.Application
     {
         DisposeTray();
         _hotkeys?.Dispose();
+        _services?.GetRequiredService<HudDownDetector>().Dispose();
         _services?.GetRequiredService<LogFileWatcher>().Dispose();
         _services?.GetRequiredService<IFrameSource>().Dispose();
         _services?.GetRequiredService<AppLogger>().Info("Application exiting");
