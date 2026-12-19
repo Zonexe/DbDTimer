@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
+using System.Media;
 using System.Windows;
 using System.Windows.Threading;
-using System.Media;
 using DbDTimer.App.Common;
 using DbDTimer.Core.Formatting;
 using DbDTimer.Core.Models;
