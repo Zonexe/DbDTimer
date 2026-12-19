@@ -7,6 +7,7 @@ using DbDTimer.App.Views;
 using DbDTimer.Core.Models;
 using DbDTimer.Core.Repositories;
 using DbDTimer.Core.Services;
+using DbDTimer.Infrastructure.Capture;
 using DbDTimer.Infrastructure.Configuration;
 using DbDTimer.Infrastructure.Detection;
 using DbDTimer.Infrastructure.Input;
@@ -49,6 +50,7 @@ public partial class App : System.Windows.Application
             .AddSingleton<IMatchRepository>(_ => new SqliteMatchRepository())
             .AddSingleton<ManualDownDetector>()
             .AddSingleton<LogFileWatcher>()
+            .AddSingleton<IFrameSource, ScreenRegionFrameSource>()
             // Single merged down source: deduplication between log and manual triggers.
             .AddSingleton<IDownDetector>(sp => new CompositeDownDetector(new IDownDetector[]
             {
@@ -70,6 +72,36 @@ public partial class App : System.Windows.Application
                 _mainWindow.Topmost = topmost;
             }
         };
+        mainVm.CalibrateHudRequested += () =>
+     {
+         if (_mainWindow is null)
+         {
+             return;
+         }
+
+         bool wasVisible = _mainWindow.Visibility == Visibility.Visible;
+         if (wasVisible)
+         {
+             _mainWindow.Hide();
+         }
+
+         try
+         {
+             var calibration = new CalibrationWindow();
+             if (calibration.ShowDialog() == true && calibration.SelectedRegion is not null)
+             {
+                 mainVm.SetHudRegion(calibration.SelectedRegion);
+             }
+         }
+         finally
+         {
+             if (wasVisible)
+             {
+                 _mainWindow.Show();
+                 _mainWindow.Activate();
+             }
+         }
+     };
 
         _mainWindow = new MainWindow { DataContext = mainVm };
         _mainWindow.Closed += (_, _) => Shutdown();
@@ -223,6 +255,7 @@ public partial class App : System.Windows.Application
         DisposeTray();
         _hotkeys?.Dispose();
         _services?.GetRequiredService<LogFileWatcher>().Dispose();
+        _services?.GetRequiredService<IFrameSource>().Dispose();
         _services?.GetRequiredService<AppLogger>().Info("Application exiting");
         base.OnExit(e);
     }

@@ -1,0 +1,34 @@
+<Window x:Class="DbDTimer.App.Views.CalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Калибровка области HUD"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="#44000000"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Cursor="Cross">
+    <Grid>
+        <Canvas x:Name="OverlayCanvas">
+            <Rectangle x:Name="SelectionRect"
+                       Stroke="#B22222"
+                       StrokeThickness="2"
+                       Fill="#22B22222"
+                       Visibility="Collapsed"/>
+        </Canvas>
+
+        <Border Background="#DD0D0D0D"
+                BorderBrush="#8B0000"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="14,8"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,24,0,0">
+            <TextBlock Foreground="#F2F2F2"
+                       FontSize="14"
+                       Text="Выделите мышью область индикатора состояния выжившего (HUD). Esc — отмена."/>
+        </Border>
+    </Grid>
+</Window>
