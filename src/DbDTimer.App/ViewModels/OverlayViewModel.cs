@@ -11,6 +11,7 @@ public sealed class OverlayViewModel : ViewModelBase
     private string _statusText = "Ожидание";
     private double _opacity = 0.85;
     private bool _isDragMode;
+    private string _attemptText = "";
 
     public string TimerText
     {
@@ -42,16 +43,32 @@ public sealed class OverlayViewModel : ViewModelBase
         set => SetField(ref _isDragMode, value);
     }
 
+    public string AttemptText
+    {
+        get => _attemptText;
+        set
+        {
+            if (SetField(ref _attemptText, value))
+            {
+                OnPropertyChanged(nameof(HasAttemptText));
+            }
+        }
+    }
+
+    public bool HasAttemptText => !string.IsNullOrWhiteSpace(_attemptText);
+
     /// <summary>Refreshes overlay text from timer state. Cheap; called on a UI timer.</summary>
     public void UpdateFrom(
         TimeSpan elapsed,
         TimeSpan? timeToFirstDown,
-        string statusText)
+        string statusText,
+        string attemptText = "")
     {
         TimerText = TimeFormatter.FormatElapsed(elapsed);
         FirstDownText = timeToFirstDown is TimeSpan t
             ? $"Первое падение: {TimeFormatter.FormatElapsed(t)}"
             : "Первое падение: —";
         StatusText = statusText;
+        AttemptText = attemptText;
     }
 }
