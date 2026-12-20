@@ -25,10 +25,19 @@ public sealed class ScreenRegionFrameSource : IFrameSource
 
     public string? StatusWarning { get; private set; }
 
-    /// <summary>Возвращает текущий физический размер виртуального экрана (для проверки смены разрешения).</summary>
-    public static (int Width, int Height) GetVirtualScreenSize() =>
-        (NativeMethods.GetSystemMetrics(NativeMethods.SM_CXVIRTUALSCREEN),
+    /// <summary>Возвращает текущие границы виртуального экрана (с учётом нескольких мониторов).</summary>
+    public static (int Left, int Top, int Width, int Height) GetVirtualScreenBounds() =>
+        (NativeMethods.GetSystemMetrics(NativeMethods.SM_XVIRTUALSCREEN),
+         NativeMethods.GetSystemMetrics(NativeMethods.SM_YVIRTUALSCREEN),
+         NativeMethods.GetSystemMetrics(NativeMethods.SM_CXVIRTUALSCREEN),
          NativeMethods.GetSystemMetrics(NativeMethods.SM_CYVIRTUALSCREEN));
+
+    /// <summary>Возвращает текущий физический размер виртуального экрана.</summary>
+    public static (int Width, int Height) GetVirtualScreenSize()
+    {
+        var (_, _, width, height) = GetVirtualScreenBounds();
+        return (width, height);
+    }
 
     public HudFrame? CaptureFrame(HudRegion region)
     {
@@ -48,11 +57,17 @@ public sealed class ScreenRegionFrameSource : IFrameSource
                 return null;
             }
 
-            var (screenWidth, screenHeight) = GetVirtualScreenSize();
-            if (!region.MatchesResolution(screenWidth, screenHeight))
+            var (screenLeft, screenTop, screenWidth, screenHeight) = GetVirtualScreenBounds();
+            bool outOfBounds =
+                region.X < screenLeft ||
+                region.Y < screenTop ||
+                region.X + region.Width > screenLeft + screenWidth ||
+                region.Y + region.Height > screenTop + screenHeight;
+
+            if (outOfBounds)
             {
                 IsAvailable = false;
-                StatusWarning = $"Разрешение изменилось ({screenWidth}×{screenHeight} вместо {region.ReferenceWidth}×{region.ReferenceHeight}) — повторите калибровку.";
+                StatusWarning = $"Область HUD ({region.X},{region.Y} {region.Width}×{region.Height}) вышла за границы экрана ({screenWidth}×{screenHeight}) — повторите калибровку.";
                 return null;
             }
 

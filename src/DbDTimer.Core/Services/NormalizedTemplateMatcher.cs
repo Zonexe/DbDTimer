@@ -53,6 +53,39 @@ public sealed class NormalizedTemplateMatcher : ITemplateMatcher
         return new HudDetectionResult(bestState, Math.Clamp(bestScore, 0.0, 1.0), now);
     }
 
+    /// <summary>Возвращает оценки сходства по всем шаблонам (по убыванию) для диагностики в отладке.</summary>
+    public IReadOnlyList<(string Name, SurvivorHudState State, double Score)> ScoreAll(
+        HudFrame frame,
+        IReadOnlyList<HudTemplate> templates)
+    {
+        if (frame.Width <= 0 || frame.Height <= 0 || frame.BgraPixels.Length == 0 || templates.Count == 0)
+        {
+            return Array.Empty<(string, SurvivorHudState, double)>();
+        }
+
+        var frameLum = new double[SamplePixels];
+        var frameRed = new double[SamplePixels];
+        SampleFrame(frame, frameLum, frameRed);
+
+        var tplLum = new double[SamplePixels];
+        var tplRed = new double[SamplePixels];
+        var tplValid = new bool[SamplePixels];
+
+        var scores = new List<(string Name, SurvivorHudState State, double Score)>(templates.Count);
+        foreach (var template in templates)
+        {
+            if (template.Frame.Width <= 0 || template.Frame.Height <= 0 || template.Frame.BgraPixels.Length == 0)
+            {
+                continue;
+            }
+
+            double score = ComputeSimilarity(frameLum, frameRed, template.Frame, tplLum, tplRed, tplValid);
+            scores.Add((template.Name, template.State, Math.Clamp(score, 0.0, 1.0)));
+        }
+
+        return scores.OrderByDescending(s => s.Score).ToList();
+    }
+
     private static void SampleFrame(HudFrame frame, double[] lum, double[] red)
     {
         var pixels = frame.BgraPixels;
