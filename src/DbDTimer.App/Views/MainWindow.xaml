@@ -130,10 +130,19 @@
                             <Button Content="Папка шаблонов" Style="{StaticResource BaseButton}"
                                     Command="{Binding OpenTemplatesFolderCommand}"/>
                         </WrapPanel>
+                        <WrapPanel Margin="0,4,0,2" VerticalAlignment="Center">
+                            <TextBlock Text="Источник захвата: " Foreground="#9A9A9A" VerticalAlignment="Center"/>
+                            <ComboBox Width="90" Margin="4,2" Padding="6,2"
+                                      ItemsSource="{Binding CaptureBackends}"
+                                      SelectedItem="{Binding SelectedCaptureBackend}"/>
+                        </WrapPanel>
                         <TextBlock Foreground="#9A9A9A" TextWrapping="Wrap">
                             <Run Text="Состояние HUD: "/><Run Text="{Binding HudStateText, Mode=OneWay}"/>
                             <Run Text=" ("/><Run Text="{Binding HudConfidenceText, Mode=OneWay}"/><Run Text="), "/>
                             <Run Text="{Binding TemplatesCountText, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Foreground="#9A9A9A" TextWrapping="Wrap">
+                            <Run Text="Оценки шаблонов: "/><Run Text="{Binding TemplateScoresText, Mode=OneWay}"/>
                         </TextBlock>
                     </StackPanel>
 

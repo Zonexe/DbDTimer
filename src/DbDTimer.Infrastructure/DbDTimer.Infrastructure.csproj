@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.9.0" />
   </ItemGroup>
 
   <ItemGroup>

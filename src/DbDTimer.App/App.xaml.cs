@@ -39,7 +39,7 @@ public partial class App : System.Windows.Application
         var configStore = new AppConfigStore();
         var config = configStore.Load();
         var logger = new AppLogger();
-        logger.Info("Application starting");
+        logger.Info("Приложение запускается");
 
         _services = new ServiceCollection()
             .AddSingleton(config)
@@ -50,7 +50,8 @@ public partial class App : System.Windows.Application
             .AddSingleton<IMatchRepository>(_ => new SqliteMatchRepository())
             .AddSingleton<ManualDownDetector>()
             .AddSingleton<LogFileWatcher>()
-            .AddSingleton<IFrameSource, ScreenRegionFrameSource>()
+            .AddSingleton<SwitchableFrameSource>()
+         .AddSingleton<IFrameSource>(sp => sp.GetRequiredService<SwitchableFrameSource>())
             .AddSingleton<ITemplateMatcher, NormalizedTemplateMatcher>()
             .AddSingleton<HudTemplateStorage>()
             .AddSingleton<HudDownDetector>(sp => new HudDownDetector(
@@ -147,7 +148,7 @@ public partial class App : System.Windows.Application
             }
 
             _services!.GetRequiredService<AppConfigStore>().Save(config);
-            logger.Info($"Overlay toggled: visible={_overlayWindow.IsVisible}");
+            logger.Info($"Оверлей переключён: {(_overlayWindow.IsVisible ? "показан" : "скрыт")}");
         };
 
         if (config.OverlayVisible)

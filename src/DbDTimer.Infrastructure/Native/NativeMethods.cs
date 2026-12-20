@@ -42,6 +42,8 @@ internal static class NativeMethods
             IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
     // GDI / виртуальный экран для захвата области HUD (игра в Borderless Windowed и проектор OBS).
+    public const int SM_XVIRTUALSCREEN = 76;
+    public const int SM_YVIRTUALSCREEN = 77;
     public const int SM_CXVIRTUALSCREEN = 78;
     public const int SM_CYVIRTUALSCREEN = 79;
     public const uint SRCCOPY = 0x00CC0020;

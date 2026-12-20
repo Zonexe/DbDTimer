@@ -30,6 +30,9 @@ public sealed class MainViewModel : ViewModelBase
     private readonly ManualDownDetector _manualDetector;
     private readonly LogFileWatcher _logWatcher;
     private readonly IFrameSource _frameSource;
+    private readonly SwitchableFrameSource _switchableFrameSource;
+    private readonly NormalizedTemplateMatcher _diagnosticMatcher = new();
+    private DateTime _lastScoresUpdateUtc;
     private readonly HudDownDetector _hudDetector;
     private readonly HudTemplateStorage _templateStorage;
     private IReadOnlyList<HudTemplate> _loadedTemplates = Array.Empty<HudTemplate>();
@@ -50,6 +53,7 @@ public sealed class MainViewModel : ViewModelBase
         ManualDownDetector manualDetector,
         LogFileWatcher logWatcher,
         IFrameSource frameSource,
+        SwitchableFrameSource switchableFrameSource,
         HudDownDetector hudDetector,
         HudTemplateStorage templateStorage,
         IDownDetector downSource,
@@ -63,6 +67,7 @@ public sealed class MainViewModel : ViewModelBase
         _manualDetector = manualDetector;
         _logWatcher = logWatcher;
         _frameSource = frameSource;
+        _switchableFrameSource = switchableFrameSource;
         _hudDetector = hudDetector;
         _templateStorage = templateStorage;
         _downSource = downSource;
@@ -149,6 +154,12 @@ public sealed class MainViewModel : ViewModelBase
         SurvivorHudState.Hooked,
     };
 
+    public IReadOnlyList<CaptureBackend> CaptureBackends { get; } = new[]
+    {
+        CaptureBackend.Dxgi,
+        CaptureBackend.Gdi,
+    };
+
     /// <summary>Вызывается, когда нужно открыть окно калибровки области HUD.</summary>
     public event Action? CalibrateHudRequested;
 
@@ -171,6 +182,8 @@ public sealed class MainViewModel : ViewModelBase
     private string _hudWarningText = "";
     private string _templatesCountText = "шаблонов: 0";
     private SurvivorHudState _selectedTemplateState = SurvivorHudState.Dying;
+    private CaptureBackend _selectedCaptureBackend;
+    private string _templateScoresText = "—";
     private bool _autoStopOnFirstDown = true;
     private bool _topmost;
     private bool _autostart;
@@ -271,6 +284,26 @@ public sealed class MainViewModel : ViewModelBase
         set => SetField(ref _selectedTemplateState, value);
     }
 
+    public CaptureBackend SelectedCaptureBackend
+    {
+        get => _selectedCaptureBackend;
+        set
+        {
+            if (SetField(ref _selectedCaptureBackend, value))
+            {
+                _config.CaptureBackend = value;
+                _configStore.Save(_config);
+                _switchableFrameSource.SetBackend(value);
+            }
+        }
+    }
+
+    public string TemplateScoresText
+    {
+        get => _templateScoresText;
+        set => SetField(ref _templateScoresText, value);
+    }
+
     public bool AutoStopOnFirstDown
     {
         get => _autoStopOnFirstDown;
@@ -336,6 +369,8 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(Autostart));
         _autoStopOnFirstDown = _config.AutoStopOnFirstDown;
         OnPropertyChanged(nameof(AutoStopOnFirstDown));
+        _selectedCaptureBackend = _config.CaptureBackend;
+        OnPropertyChanged(nameof(SelectedCaptureBackend));
     }
 
     public void StartPauseToggle()
@@ -534,6 +569,16 @@ public sealed class MainViewModel : ViewModelBase
             else if (warning is not null)
             {
                 CaptureStatusText = warning;
+            }
+
+            if (frame is not null && _loadedTemplates.Count > 0 &&
+                (now - _lastScoresUpdateUtc).TotalMilliseconds >= 250)
+            {
+                _lastScoresUpdateUtc = now;
+                var scores = _diagnosticMatcher.ScoreAll(frame, _loadedTemplates);
+                TemplateScoresText = scores.Count == 0
+                    ? "—"
+                    : string.Join(" | ", scores.Take(5).Select(s => $"{s.Name}: {s.Score * 100:0}%"));
             }
         });
     }

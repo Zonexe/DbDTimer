@@ -32,6 +32,9 @@ public sealed class AppConfig
 
     /// <summary>Настройки частоты, порога уверенности и подтверждения кадров для детектора HUD.</summary>
     public HudDetectionSettings HudDetection { get; set; } = new();
+
+
+    public CaptureBackend CaptureBackend { get; set; } = CaptureBackend.Dxgi;
 }
 
 public sealed class HotkeyConfig
@@ -44,4 +47,13 @@ public sealed class HotkeyConfig
 
     /// <summary>Virtual-key code for overlay toggle. Default F10.</summary>
     public uint ToggleOverlayVk { get; set; } = 0x79; // VK_F10
+}
+
+public enum CaptureBackend
+{
+    /// <summary>Win32 GDI BitBlt — просто и надёжно для Borderless Windowed и OBS.</summary>
+    Gdi,
+
+    /// <summary>DXGI Desktop Duplication — работает и в настоящем Fullscreen без жёлтой рамки.</summary>
+    Dxgi,
 }
