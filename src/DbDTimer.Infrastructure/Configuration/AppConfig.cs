@@ -1,7 +1,7 @@
-
 using DbDTimer.Core.Models;
 
 namespace DbDTimer.Infrastructure.Configuration;
+
 /// <summary>
 /// Application settings persisted as JSON in %APPDATA%\DbDTimer\config.json.
 /// The down-detection regex lives here so it can be adapted after manual
@@ -20,6 +20,14 @@ public sealed class AppConfig
 
     public bool OverlayVisible { get; set; } = true;
 
+    /// <summary>Сохранённая позиция оверлея (левый верхний угол). Null — позиция по умолчанию.</summary>
+    public double? OverlayLeft { get; set; }
+
+    public double? OverlayTop { get; set; }
+
+    /// <summary>Прозрачность оверлея (от 0.15 до 1.0).</summary>
+    public double OverlayOpacity { get; set; } = 0.85;
+
     public bool AutostartWithWindows { get; set; }
 
     public bool MainWindowOnTop { get; set; }
@@ -32,7 +40,6 @@ public sealed class AppConfig
 
     /// <summary>Настройки частоты, порога уверенности и подтверждения кадров для детектора HUD.</summary>
     public HudDetectionSettings HudDetection { get; set; } = new();
-
 
     public CaptureBackend CaptureBackend { get; set; } = CaptureBackend.Dxgi;
 }

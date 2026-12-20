@@ -51,7 +51,7 @@ public partial class App : System.Windows.Application
             .AddSingleton<ManualDownDetector>()
             .AddSingleton<LogFileWatcher>()
             .AddSingleton<SwitchableFrameSource>()
-         .AddSingleton<IFrameSource>(sp => sp.GetRequiredService<SwitchableFrameSource>())
+            .AddSingleton<IFrameSource>(sp => sp.GetRequiredService<SwitchableFrameSource>())
             .AddSingleton<ITemplateMatcher, NormalizedTemplateMatcher>()
             .AddSingleton<HudTemplateStorage>()
             .AddSingleton<HudDownDetector>(sp => new HudDownDetector(
@@ -81,35 +81,35 @@ public partial class App : System.Windows.Application
             }
         };
         mainVm.CalibrateHudRequested += () =>
-     {
-         if (_mainWindow is null)
-         {
-             return;
-         }
+        {
+            if (_mainWindow is null)
+            {
+                return;
+            }
 
-         bool wasVisible = _mainWindow.Visibility == Visibility.Visible;
-         if (wasVisible)
-         {
-             _mainWindow.Hide();
-         }
+            bool wasVisible = _mainWindow.Visibility == Visibility.Visible;
+            if (wasVisible)
+            {
+                _mainWindow.Hide();
+            }
 
-         try
-         {
-             var calibration = new CalibrationWindow();
-             if (calibration.ShowDialog() == true && calibration.SelectedRegion is not null)
-             {
-                 mainVm.SetHudRegion(calibration.SelectedRegion);
-             }
-         }
-         finally
-         {
-             if (wasVisible)
-             {
-                 _mainWindow.Show();
-                 _mainWindow.Activate();
-             }
-         }
-     };
+            try
+            {
+                var calibration = new CalibrationWindow();
+                if (calibration.ShowDialog() == true && calibration.SelectedRegion is not null)
+                {
+                    mainVm.SetHudRegion(calibration.SelectedRegion);
+                }
+            }
+            finally
+            {
+                if (wasVisible)
+                {
+                    _mainWindow.Show();
+                    _mainWindow.Activate();
+                }
+            }
+        };
 
         _mainWindow = new MainWindow { DataContext = mainVm };
         _mainWindow.Closed += (_, _) => Shutdown();
@@ -125,9 +125,72 @@ public partial class App : System.Windows.Application
     private void SetupOverlay(MainViewModel mainVm, AppConfig config, AppLogger logger)
     {
         var overlayVm = _services!.GetRequiredService<OverlayViewModel>();
+        var configStore = _services!.GetRequiredService<AppConfigStore>();
+
+        overlayVm.Opacity = Math.Clamp(config.OverlayOpacity, 0.15, 1.0);
 
         _overlayWindow = new OverlayWindow();
         _overlayWindow.Host.Content = new OverlayView { DataContext = overlayVm };
+
+        // Проверяем, попадает ли сохранённая позиция в текущий виртуальный экран (защита при отключении 2-го монитора).
+        bool isOnScreen =
+            config.OverlayLeft is double savedLeft &&
+            config.OverlayTop is double savedTop &&
+            savedLeft >= SystemParameters.VirtualScreenLeft - 40 &&
+            savedLeft <= SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 40 &&
+            savedTop >= SystemParameters.VirtualScreenTop - 20 &&
+            savedTop <= SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 20;
+
+        if (isOnScreen)
+        {
+            _overlayWindow.Left = config.OverlayLeft!.Value;
+            _overlayWindow.Top = config.OverlayTop!.Value;
+        }
+        else
+        {
+            _overlayWindow.Left = 20;
+            _overlayWindow.Top = 20;
+        }
+
+        _overlayWindow.PositionChanged += (left, top) =>
+        {
+            config.OverlayLeft = left;
+            config.OverlayTop = top;
+            configStore.Save(config);
+            logger.Info($"Позиция оверлея сохранена: X={left:0}, Y={top:0}");
+        };
+
+        mainVm.OverlayDragModeChanged += enabled =>
+        {
+            if (_overlayWindow is null)
+            {
+                return;
+            }
+
+            if (enabled && !_overlayWindow.IsVisible)
+            {
+                _overlayWindow.Show();
+                config.OverlayVisible = true;
+                configStore.Save(config);
+            }
+
+            _overlayWindow.SetClickThrough(!enabled);
+        };
+
+        mainVm.OverlayResetPositionRequested += () =>
+        {
+            if (_overlayWindow is null)
+            {
+                return;
+            }
+
+            _overlayWindow.Left = 20;
+            _overlayWindow.Top = 20;
+            config.OverlayLeft = 20;
+            config.OverlayTop = 20;
+            configStore.Save(config);
+            logger.Info("Позиция оверлея сброшена: X=20, Y=20");
+        };
 
         mainVm.OverlayToggleRequested += () =>
         {
@@ -138,6 +201,7 @@ public partial class App : System.Windows.Application
 
             if (_overlayWindow.IsVisible)
             {
+                mainVm.OverlayDragMode = false;
                 _overlayWindow.Hide();
                 config.OverlayVisible = false;
             }
@@ -147,7 +211,7 @@ public partial class App : System.Windows.Application
                 config.OverlayVisible = true;
             }
 
-            _services!.GetRequiredService<AppConfigStore>().Save(config);
+            configStore.Save(config);
             logger.Info($"Оверлей переключён: {(_overlayWindow.IsVisible ? "показан" : "скрыт")}");
         };
 

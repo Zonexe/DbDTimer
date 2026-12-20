@@ -45,6 +45,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly Dispatcher _dispatcher;
 
     private readonly DispatcherTimer _uiTimer;
+    private readonly DispatcherTimer _overlaySaveTimer;
     private DateTime _matchStartedAt;
 
     public MainViewModel(
@@ -83,6 +84,7 @@ public sealed class MainViewModel : ViewModelBase
         SaveMatchCommand = new RelayCommand(SaveMatch, () => _timer.State is TimerState.Running or TimerState.Paused or TimerState.Stopped);
         SimulateDownCommand = new RelayCommand(() => _manualDetector.TriggerDown("manual"));
         ToggleOverlayCommand = new RelayCommand(ToggleOverlay);
+        ResetOverlayPositionCommand = new RelayCommand(() => OverlayResetPositionRequested?.Invoke());
         RefreshHotkeysCommand = new RelayCommand(RefreshHotkeyStatus);
         CalibrateHudCommand = new RelayCommand(() => CalibrateHudRequested?.Invoke());
         ToggleHudPreviewCommand = new RelayCommand(ToggleHudPreview);
@@ -110,6 +112,16 @@ public sealed class MainViewModel : ViewModelBase
         };
         _uiTimer.Tick += (_, _) => RefreshTimerText();
         _uiTimer.Start();
+
+        _overlaySaveTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromMilliseconds(250),
+        };
+        _overlaySaveTimer.Tick += (_, _) =>
+        {
+            _overlaySaveTimer.Stop();
+            _configStore.Save(_config);
+        };
 
         HudRegionText = FormatHudRegion(_config.HudRegion);
 
@@ -144,6 +156,13 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand SaveHudTemplateCommand { get; }
     public RelayCommand ReloadTemplatesCommand { get; }
     public RelayCommand OpenTemplatesFolderCommand { get; }
+    public RelayCommand ResetOverlayPositionCommand { get; }
+
+    /// <summary>Вызывается при включении/выключении режима перетаскивания оверлея.</summary>
+    public event Action<bool>? OverlayDragModeChanged;
+
+    /// <summary>Вызывается для сброса позиции оверлея в угол по умолчанию.</summary>
+    public event Action? OverlayResetPositionRequested;
 
     public IReadOnlyList<SurvivorHudState> TemplateStates { get; } = new[]
     {
@@ -187,6 +206,9 @@ public sealed class MainViewModel : ViewModelBase
     private bool _autoStopOnFirstDown = true;
     private bool _topmost;
     private bool _autostart;
+    private bool _overlayDragMode;
+    private double _overlayOpacity = 0.85;
+    private string _overlayOpacityText = "85%";
 
     public string TimerText
     {
@@ -355,6 +377,43 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    public bool OverlayDragMode
+    {
+        get => _overlayDragMode;
+        set
+        {
+            if (SetField(ref _overlayDragMode, value))
+            {
+                Overlay.IsDragMode = value;
+                OverlayDragModeChanged?.Invoke(value);
+                _logger.Info($"Режим перетаскивания оверлея: {(value ? "включён" : "выключен")}");
+            }
+        }
+    }
+
+    public double OverlayOpacity
+    {
+        get => _overlayOpacity;
+        set
+        {
+            double clamped = Math.Clamp(value, 0.15, 1.0);
+            if (SetField(ref _overlayOpacity, clamped))
+            {
+                Overlay.Opacity = clamped;
+                OverlayOpacityText = $"{clamped * 100:0}%";
+                _config.OverlayOpacity = clamped;
+                _overlaySaveTimer.Stop();
+                _overlaySaveTimer.Start();
+            }
+        }
+    }
+
+    public string OverlayOpacityText
+    {
+        get => _overlayOpacityText;
+        set => SetField(ref _overlayOpacityText, value);
+    }
+
     public sealed record AppLogRow(string Timestamp, string Level, string Message, bool IsWarning, bool IsError);
 
     public ObservableCollection<AppLogRow> AppLogLines { get; } = new();
@@ -371,6 +430,12 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(AutoStopOnFirstDown));
         _selectedCaptureBackend = _config.CaptureBackend;
         OnPropertyChanged(nameof(SelectedCaptureBackend));
+
+        _overlayOpacity = Math.Clamp(_config.OverlayOpacity, 0.15, 1.0);
+        _overlayOpacityText = $"{_overlayOpacity * 100:0}%";
+        Overlay.Opacity = _overlayOpacity;
+        OnPropertyChanged(nameof(OverlayOpacity));
+        OnPropertyChanged(nameof(OverlayOpacityText));
     }
 
     public void StartPauseToggle()
