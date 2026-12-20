@@ -127,6 +127,11 @@
                 <views:MatchSetupView Margin="10"/>
             </TabItem>
 
+            <!-- Вкладка истории матчей 1v1 -->
+            <TabItem Header="История 1v1">
+                <views:MatchHistoryView Margin="10"/>
+            </TabItem>
+
             <!-- Statistics tab -->
             <TabItem Header="Статистика">
                 <views:StatsView Margin="10"/>
