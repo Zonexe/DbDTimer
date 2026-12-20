@@ -73,6 +73,7 @@ public partial class App : System.Windows.Application
             }))
             .AddSingleton<OverlayViewModel>()
             .AddSingleton<StatsViewModel>()
+            .AddSingleton<MatchSetupViewModel>()
             .AddSingleton<MainViewModel>()
             .BuildServiceProvider();
         Services = _services;

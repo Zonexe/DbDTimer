@@ -83,6 +83,11 @@
                 </Grid>
             </TabItem>
 
+            <!-- Вкладка настройки матча 1v1 -->
+            <TabItem Header="Матч 1v1">
+                <views:MatchSetupView Margin="10"/>
+            </TabItem>
+
             <!-- Statistics tab -->
             <TabItem Header="Статистика">
                 <views:StatsView Margin="10"/>
