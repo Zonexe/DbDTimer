@@ -192,4 +192,111 @@ public class NormalizedTemplateMatcherTests
         Assert.Equal(0, downCount);
         Assert.Equal("окно потеряно", warning);
     }
+
+    private static HudFrame MakeCustomPattern(
+        bool horizontalRedBar,
+        byte bgR,
+        byte bgG,
+        byte bgB,
+        int shiftX = 0,
+        int shiftY = 0,
+        byte alpha = 255)
+    {
+        const int size = 40;
+        int stride = size * 4;
+        var pixels = new byte[stride * size];
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                int i = (y * stride) + (x * 4);
+                int lx = x - shiftX;
+                int ly = y - shiftY;
+                bool inBar = horizontalRedBar
+                    ? ly is >= 15 and <= 23 && lx is >= 7 and <= 31
+                    : lx is >= 15 and <= 23 && ly is >= 7 and <= 31;
+
+                if (inBar)
+                {
+                    pixels[i] = 25;
+                    pixels[i + 1] = 20;
+                    pixels[i + 2] = 225;
+                    pixels[i + 3] = 255;
+                }
+                else
+                {
+                    pixels[i] = bgB;
+                    pixels[i + 1] = bgG;
+                    pixels[i + 2] = bgR;
+                    pixels[i + 3] = alpha;
+                }
+            }
+        }
+
+        return new HudFrame(size, size, stride, pixels);
+    }
+
+    [Fact]
+    public void Match_OpaqueTemplate_IgnoresDifferentMapBackgroundAndShift()
+    {
+        // Шаблоны сняты на оранжевой стене, а новый кадр — на сине-зелёной карте со сдвигом (+3, -2).
+        var templates = new[]
+        {
+            new HudTemplate("dying.png", SurvivorHudState.Dying, MakeCustomPattern(true, bgR: 210, bgG: 105, bgB: 25)),
+            new HudTemplate("injured.png", SurvivorHudState.Injured, MakeCustomPattern(false, bgR: 210, bgG: 105, bgB: 25)),
+        };
+
+        var shiftedNewMap = MakeCustomPattern(true, bgR: 35, bgG: 90, bgB: 120, shiftX: 3, shiftY: -2);
+        var result = new NormalizedTemplateMatcher().Match(shiftedNewMap, templates);
+
+        Assert.Equal(SurvivorHudState.Dying, result.State);
+        Assert.True(result.Confidence > 0.7);
+    }
+
+    [Fact]
+    public void Match_AlphaMaskedTemplate_IgnoresArbitraryBackground()
+    {
+        var templates = new[]
+        {
+            new HudTemplate("dying.png", SurvivorHudState.Dying, MakeCustomPattern(true, bgR: 255, bgG: 255, bgB: 255, alpha: 0)),
+            new HudTemplate("injured.png", SurvivorHudState.Injured, MakeCustomPattern(false, bgR: 255, bgG: 255, bgB: 255, alpha: 0)),
+        };
+
+        var liveGameFrame = MakeCustomPattern(true, bgR: 40, bgG: 110, bgB: 45, shiftX: 2, shiftY: 2);
+        var result = new NormalizedTemplateMatcher().Match(liveGameFrame, templates);
+
+        Assert.Equal(SurvivorHudState.Dying, result.State);
+        Assert.True(result.Confidence > 0.75);
+    }
+
+    [Fact]
+    public void Match_OrangeBackground_DoesNotBeatHealthyOnMonochromeFrame()
+    {
+        var templates = new[]
+        {
+            new HudTemplate("healthy.png", SurvivorHudState.Healthy, MakeMonochromeFrame(bgBrightness: 35, fgBrightness: 225)),
+            new HudTemplate("dying.png", SurvivorHudState.Dying, MakeCustomPattern(true, bgR: 210, bgG: 110, bgB: 25)),
+        };
+
+        var liveHealthy = MakeMonochromeFrame(bgBrightness: 60, fgBrightness: 240);
+        var result = new NormalizedTemplateMatcher().Match(liveHealthy, templates);
+
+        Assert.Equal(SurvivorHudState.Healthy, result.State);
+    }
+
+    [Fact]
+    public void Match_BloodOnFrame_PrefersInjuredOverHealthy()
+    {
+        var templates = new[]
+        {
+            new HudTemplate("healthy.png", SurvivorHudState.Healthy, MakeMonochromeFrame(bgBrightness: 35, fgBrightness: 225)),
+            new HudTemplate("injured.png", SurvivorHudState.Injured, MakeCustomPattern(false, bgR: 40, bgG: 40, bgB: 40)),
+        };
+
+        var liveInjured = MakeCustomPattern(false, bgR: 60, bgG: 50, bgB: 55, shiftX: -2, shiftY: 1);
+        var result = new NormalizedTemplateMatcher().Match(liveInjured, templates);
+
+        Assert.Equal(SurvivorHudState.Injured, result.State);
+    }
 }
