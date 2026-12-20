@@ -33,6 +33,10 @@
             <TextBlock Text="{Binding StatusText}"
                        FontSize="11" Foreground="#9A9A9A"
                        HorizontalAlignment="Center" Margin="0,4,0,0"/>
+            <TextBlock Text="{Binding AttemptText}"
+                       FontSize="11" Foreground="#D9D9D9" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" Margin="0,2,0,0"
+                       Visibility="{Binding HasAttemptText, Converter={StaticResource BoolToVisibility}}"/>
             <TextBlock Text="Перетащите мышью"
                        FontSize="11" Foreground="#FF3B30" FontWeight="SemiBold"
                        HorizontalAlignment="Center" Margin="0,6,0,0"

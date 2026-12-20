@@ -3,9 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:DbDTimer.App.Views"
         Title="DbDTimer — Dead by Daylight"
-        Width="760" Height="620"
-        MinWidth="640" MinHeight="480"
+        Width="760" Height="680"
+        MinWidth="640" MinHeight="520"
         Background="{StaticResource BackgroundBrush}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </Window.Resources>
     <Grid>
         <TabControl Margin="6">
 
@@ -52,6 +55,42 @@
                     </StackPanel>
 
                     <StackPanel Grid.Row="4" VerticalAlignment="Bottom" Margin="0,14,0,0">
+                        <!-- Активный матч 1v1 и попытки -->
+                        <Border Background="#1A1A1A" BorderBrush="#3A3A3A" BorderThickness="1"
+                                CornerRadius="6" Padding="8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ActiveMatchSummaryText, Mode=OneWay}"
+                                               Foreground="#F2F2F2" FontSize="12" TextWrapping="Wrap"
+                                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Button Content="Начать матч 1v1" Style="{StaticResource PrimaryButton}"
+                                            Command="{Binding StartDuelMatchCommand}" Padding="10,3" FontSize="12"/>
+                                    <Button Content="Завершить матч" Style="{StaticResource BaseButton}"
+                                            Command="{Binding FinishDuelMatchCommand}" Padding="10,3" FontSize="12"/>
+                                </WrapPanel>
+
+                                <StackPanel Visibility="{Binding HasActiveMatch, Converter={StaticResource BoolToVisibility}}"
+                                            Margin="0,6,0,0">
+                                    <DataGrid ItemsSource="{Binding ActiveAttempts}"
+                                              SelectedItem="{Binding SelectedActiveAttempt}"
+                                              MaxHeight="120">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="№" Binding="{Binding Number}" Width="40"/>
+                                            <DataGridTextColumn Header="Время" Binding="{Binding DurationText}" Width="90"/>
+                                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="110"/>
+                                            <DataGridTextColumn Header="Источник" Binding="{Binding SourceText}" Width="*"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <WrapPanel Margin="0,4,0,0">
+                                        <Button Content="Сменить статус" Style="{StaticResource BaseButton}"
+                                                Command="{Binding CycleAttemptStatusCommand}" Padding="8,2" FontSize="11"/>
+                                        <Button Content="Удалить попытку" Style="{StaticResource BaseButton}"
+                                                Command="{Binding DeleteActiveAttemptCommand}" Padding="8,2" FontSize="11"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
                         <CheckBox Content="Главное окно поверх остальных"
                                   IsChecked="{Binding Topmost}"/>
                         <CheckBox Content="Автозапуск с Windows"

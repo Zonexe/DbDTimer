@@ -54,6 +54,7 @@ public partial class App : System.Windows.Application
             .AddSingleton<IKillerRepository, SqliteKillerRepository>()
             .AddSingleton<IDuelMatchRepository, SqliteDuelMatchRepository>()
             .AddSingleton<IAttemptRepository, SqliteAttemptRepository>()
+            .AddSingleton<MatchSessionService>()
             .AddSingleton<ManualDownDetector>()
             .AddSingleton<LogFileWatcher>()
             .AddSingleton<SwitchableFrameSource>()

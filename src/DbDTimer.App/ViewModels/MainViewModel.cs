@@ -35,6 +35,9 @@ public sealed class MainViewModel : ViewModelBase
     private DateTime _lastScoresUpdateUtc;
     private readonly HudDownDetector _hudDetector;
     private readonly HudTemplateStorage _templateStorage;
+    private readonly MatchSessionService _matchSession;
+    private readonly MatchSetupViewModel _matchSetup;
+    private readonly IMatchStatisticsService _matchStats;
     private IReadOnlyList<HudTemplate> _loadedTemplates = Array.Empty<HudTemplate>();
     private volatile HudFrame? _lastCapturedFrame;
     private DateTime _lastHudUiUpdateUtc;
@@ -57,6 +60,9 @@ public sealed class MainViewModel : ViewModelBase
         SwitchableFrameSource switchableFrameSource,
         HudDownDetector hudDetector,
         HudTemplateStorage templateStorage,
+        MatchSessionService matchSession,
+        MatchSetupViewModel matchSetup,
+        IMatchStatisticsService matchStats,
         IDownDetector downSource,
         AppConfig config,
         AppConfigStore configStore,
@@ -71,6 +77,9 @@ public sealed class MainViewModel : ViewModelBase
         _switchableFrameSource = switchableFrameSource;
         _hudDetector = hudDetector;
         _templateStorage = templateStorage;
+        _matchSession = matchSession;
+        _matchSetup = matchSetup;
+        _matchStats = matchStats;
         _downSource = downSource;
         _config = config;
         _configStore = configStore;
@@ -91,6 +100,10 @@ public sealed class MainViewModel : ViewModelBase
         SaveHudTemplateCommand = new RelayCommand(SaveHudTemplate);
         ReloadTemplatesCommand = new RelayCommand(ReloadTemplates);
         OpenTemplatesFolderCommand = new RelayCommand(OpenTemplatesFolder);
+        StartDuelMatchCommand = new RelayCommand(StartDuelMatch, () => _matchSession.ActiveMatch is null);
+        FinishDuelMatchCommand = new RelayCommand(FinishDuelMatch, () => _matchSession.ActiveMatch is not null);
+        CycleAttemptStatusCommand = new RelayCommand(CycleSelectedAttemptStatus, () => SelectedActiveAttempt is not null);
+        DeleteActiveAttemptCommand = new RelayCommand(DeleteSelectedAttempt, () => SelectedActiveAttempt is not null);
 
         _timer.StateChanged += OnTimerStateChanged;
         _timer.DownRecorded += OnDownRecorded;
@@ -98,6 +111,7 @@ public sealed class MainViewModel : ViewModelBase
         downSource.DownDetected += OnDetectorDown;
         _logWatcher.LogLineReceived += OnLogLine;
         _logWatcher.BinaryDetectedChanged += OnBinaryDetectedChanged;
+        _matchSession.SessionChanged += (_, _) => _dispatcher.BeginInvoke(RefreshActiveMatchUi);
 
         foreach (var entry in _logger.GetRecentEntries())
         {
@@ -157,6 +171,10 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand ReloadTemplatesCommand { get; }
     public RelayCommand OpenTemplatesFolderCommand { get; }
     public RelayCommand ResetOverlayPositionCommand { get; }
+    public RelayCommand StartDuelMatchCommand { get; }
+    public RelayCommand FinishDuelMatchCommand { get; }
+    public RelayCommand CycleAttemptStatusCommand { get; }
+    public RelayCommand DeleteActiveAttemptCommand { get; }
 
     /// <summary>Вызывается при включении/выключении режима перетаскивания оверлея.</summary>
     public event Action<bool>? OverlayDragModeChanged;
@@ -185,6 +203,15 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Set by the App after the main window handle exists.</summary>
     public GlobalHotkeyService? Hotkeys { get; set; }
 
+    public sealed record ActiveAttemptRow(
+        Attempt Model,
+        int Number,
+        string DurationText,
+        string StatusText,
+        string SourceText);
+
+    public ObservableCollection<ActiveAttemptRow> ActiveAttempts { get; } = new();
+
     private string _timerText = "00:00.00";
     private string _firstDownText = "Первое падение: —";
     private string _statusText = "Ожидание";
@@ -209,6 +236,9 @@ public sealed class MainViewModel : ViewModelBase
     private bool _overlayDragMode;
     private double _overlayOpacity = 0.85;
     private string _overlayOpacityText = "85%";
+    private bool _hasActiveMatch;
+    private string _activeMatchSummaryText = "Свободный таймер (матч 1v1 не запущен)";
+    private ActiveAttemptRow? _selectedActiveAttempt;
 
     public string TimerText
     {
@@ -414,6 +444,24 @@ public sealed class MainViewModel : ViewModelBase
         set => SetField(ref _overlayOpacityText, value);
     }
 
+    public bool HasActiveMatch
+    {
+        get => _hasActiveMatch;
+        set => SetField(ref _hasActiveMatch, value);
+    }
+
+    public string ActiveMatchSummaryText
+    {
+        get => _activeMatchSummaryText;
+        set => SetField(ref _activeMatchSummaryText, value);
+    }
+
+    public ActiveAttemptRow? SelectedActiveAttempt
+    {
+        get => _selectedActiveAttempt;
+        set => SetField(ref _selectedActiveAttempt, value);
+    }
+
     public sealed record AppLogRow(string Timestamp, string Level, string Message, bool IsWarning, bool IsError);
 
     public ObservableCollection<AppLogRow> AppLogLines { get; } = new();
@@ -453,6 +501,10 @@ public sealed class MainViewModel : ViewModelBase
             {
                 _matchStartedAt = DateTime.UtcNow;
                 _hudDetector.ResetTracker();
+                if (_matchSession.ActiveMatch is not null)
+                {
+                    _matchSession.BeginAttempt(_matchStartedAt);
+                }
             }
 
             _timer.Start();
@@ -467,6 +519,10 @@ public sealed class MainViewModel : ViewModelBase
     {
         _timer.Reset();
         _hudDetector.ResetTracker();
+        if (_matchSession.ActiveMatch is not null)
+        {
+            _matchSession.DiscardOpenAttempt();
+        }
         LastDownText = "—";
         _logger.Info("Таймер сброшен");
     }
@@ -474,6 +530,14 @@ public sealed class MainViewModel : ViewModelBase
     public void StopTimer()
     {
         _timer.Stop();
+        if (_matchSession.ActiveMatch is not null && _matchSession.IsAttemptInProgress)
+        {
+            var saved = _matchSession.RecordCompletedAttempt(_timer.Elapsed, "manual");
+            if (saved is not null)
+            {
+                _logger.Info($"Попытка №{saved.AttemptNumber} сохранена вручную: {TimeFormatter.FormatElapsed(_timer.Elapsed)}");
+            }
+        }
         _logger.Info($"Матч остановлен ({TimeFormatter.FormatElapsed(_timer.Elapsed)})");
         SystemSounds.Hand.Play();
     }
@@ -708,6 +772,16 @@ public sealed class MainViewModel : ViewModelBase
                                        $"{(downEvent.PlayerName is null ? "" : $", игрок: {downEvent.PlayerName}")})";
             _logger.Info($"Зафиксировано первое падение: {LastDownText}");
 
+            if (_matchSession.ActiveMatch is not null && _matchSession.IsAttemptInProgress)
+            {
+                var duration = _timer.TimeToFirstDown ?? _timer.Elapsed;
+                var saved = _matchSession.RecordCompletedAttempt(duration, downEvent.Source);
+                if (saved is not null)
+                {
+                    _logger.Info($"Попытка №{saved.AttemptNumber} сохранена: {TimeFormatter.FormatElapsed(duration)} (источник: {saved.Source})");
+                }
+            }
+
             if (AutoStopOnFirstDown && _timer.State == TimerState.Running)
             {
                 _timer.Stop();
@@ -790,6 +864,134 @@ public sealed class MainViewModel : ViewModelBase
             _ => "Ожидание",
         };
 
-        Overlay.UpdateFrom(_timer.Elapsed, _timer.TimeToFirstDown, StatusText);
+        string attemptText = _matchSession.ActiveMatch is not null && _matchSession.CurrentAttemptNumber is int num
+            ? $"Попытка №{num}"
+            : "";
+        Overlay.UpdateFrom(_timer.Elapsed, _timer.TimeToFirstDown, StatusText, attemptText);
     }
+
+    private void StartDuelMatch()
+    {
+        var survivor = _matchSetup.SelectedSurvivor;
+        var killerPlayer = _matchSetup.SelectedKillerPlayer;
+        var killerCard = _matchSetup.SelectedKillerCard;
+
+        if (survivor is null || killerPlayer is null || killerCard is null)
+        {
+            ActiveMatchSummaryText = "Сначала выберите игроков и убийцу во вкладке «Матч 1v1»";
+            _logger.Warn("Не удалось начать матч 1v1: не выбраны игроки или убийца");
+            return;
+        }
+
+        try
+        {
+            var match = _matchSession.StartMatch(survivor.Id, killerPlayer.Id, killerCard.Id);
+            _timer.Reset();
+            _hudDetector.ResetTracker();
+            LastDownText = "—";
+            _logger.Info($"Начат матч 1v1 #{match.Id}: {survivor.Nickname} vs {killerPlayer.Nickname} ({killerCard.Name})");
+            RefreshActiveMatchUi();
+        }
+        catch (Exception ex)
+        {
+            ActiveMatchSummaryText = ex.Message;
+            _logger.Warn($"Ошибка запуска матча 1v1: {ex.Message}");
+        }
+    }
+
+    private void FinishDuelMatch()
+    {
+        var openElapsed = _timer.State is TimerState.Running or TimerState.Paused ? _timer.Elapsed : (TimeSpan?)null;
+        var finished = _matchSession.FinishMatch(openElapsed);
+        if (finished is null)
+        {
+            return;
+        }
+
+        _timer.Reset();
+        _hudDetector.ResetTracker();
+        LastDownText = "—";
+        _logger.Info($"Матч 1v1 #{finished.Id} завершён со статусом {finished.Status}");
+        RefreshActiveMatchUi();
+    }
+
+    private void CycleSelectedAttemptStatus()
+    {
+        var row = SelectedActiveAttempt;
+        if (row is null)
+        {
+            return;
+        }
+
+        row.Model.Status = row.Model.Status switch
+        {
+            AttemptStatus.Completed => AttemptStatus.Incomplete,
+            AttemptStatus.Incomplete => AttemptStatus.Cancelled,
+            _ => AttemptStatus.Completed,
+        };
+
+        _matchSession.UpdateAttempt(row.Model);
+        _logger.Info($"Попытка №{row.Number}: статус изменён на {FormatAttemptStatus(row.Model.Status)}");
+    }
+
+    private void DeleteSelectedAttempt()
+    {
+        var row = SelectedActiveAttempt;
+        if (row is null)
+        {
+            return;
+        }
+
+        _matchSession.DeleteAttempt(row.Model.Id);
+        _logger.Info($"Удалена попытка №{row.Number}");
+    }
+
+    private void RefreshActiveMatchUi()
+    {
+        var match = _matchSession.ActiveMatch;
+        HasActiveMatch = match is not null;
+
+        ActiveAttempts.Clear();
+
+        if (match is null)
+        {
+            ActiveMatchSummaryText = "Свободный таймер (матч 1v1 не запущен)";
+            RefreshTimerText();
+            return;
+        }
+
+        var attempts = _matchSession.ActiveMatchAttempts;
+        var summary = _matchStats.ComputeMatchSummary(match.Id, attempts);
+        var survivorName = _matchSetup.Players.FirstOrDefault(p => p.Id == match.SurvivorPlayerId)?.Nickname ?? $"#{match.SurvivorPlayerId}";
+        var killerPlayerName = _matchSetup.Players.FirstOrDefault(p => p.Id == match.KillerPlayerId)?.Nickname ?? $"#{match.KillerPlayerId}";
+        var killerName = _matchSetup.FilteredKillers.FirstOrDefault(k => k.Id == match.KillerId)?.Name
+                         ?? _matchSetup.SelectedKillerCard?.Name
+                         ?? $"#{match.KillerId}";
+
+        ActiveMatchSummaryText =
+            $"Матч #{match.Id}: {survivorName} vs {killerPlayerName} ({killerName})  •  " +
+            $"Попыток: {summary.CompletedAttemptCount}  •  " +
+            $"Среднее: {TimeFormatter.FormatDurationOrDash(summary.AverageDurationMs is double a ? (long)Math.Round(a) : null)}  •  " +
+            $"Сумма: {TimeFormatter.FormatDurationOrDash(summary.TotalDurationMs)}";
+
+        foreach (var attempt in attempts)
+        {
+            ActiveAttempts.Add(new ActiveAttemptRow(
+                attempt,
+                attempt.AttemptNumber,
+                TimeFormatter.FormatMillisecondsOrNull(attempt.DurationMs),
+                FormatAttemptStatus(attempt.Status),
+                attempt.Source));
+        }
+
+        RefreshTimerText();
+    }
+
+    private static string FormatAttemptStatus(AttemptStatus status) => status switch
+    {
+        AttemptStatus.Completed => "Завершена",
+        AttemptStatus.Incomplete => "Не завершена",
+        AttemptStatus.Cancelled => "Отменена",
+        _ => status.ToString(),
+    };
 }
