@@ -58,6 +58,25 @@
                                   IsChecked="{Binding Autostart}"/>
                         <CheckBox Content="Автостоп при первом падении (1v1)"
                                   IsChecked="{Binding AutoStopOnFirstDown}"/>
+                        <WrapPanel VerticalAlignment="Center" Margin="0,2,0,0">
+                            <CheckBox Content="Перемещать оверлей"
+                                      IsChecked="{Binding OverlayDragMode}"
+                                      Margin="4,6,10,6"/>
+                            <Button Content="Сбросить позицию оверлея" Style="{StaticResource BaseButton}"
+                                    Padding="10,3" FontSize="12"
+                                    Command="{Binding ResetOverlayPositionCommand}"/>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,2,4,0">
+                            <TextBlock Text="Прозрачность оверлея:" Foreground="#9A9A9A"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Slider Minimum="0.15" Maximum="1.0"
+                                    TickFrequency="0.05" SmallChange="0.05" LargeChange="0.1"
+                                    Width="180" VerticalAlignment="Center"
+                                    Value="{Binding OverlayOpacity, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding OverlayOpacityText, Mode=OneWay}"
+                                       Foreground="#F2F2F2" Width="42" Margin="8,0,0,0"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
                         <TextBlock Foreground="#9A9A9A" Margin="4,8,4,0"
                                    Text="Хоткеи: F8 — старт/пауза, F9 — сброс, F10 — оверлей"/>
                     </StackPanel>

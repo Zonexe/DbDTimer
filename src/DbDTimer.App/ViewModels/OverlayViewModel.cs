@@ -9,6 +9,8 @@ public sealed class OverlayViewModel : ViewModelBase
     private string _timerText = "00:00.00";
     private string _firstDownText = "Первое падение: —";
     private string _statusText = "Ожидание";
+    private double _opacity = 0.85;
+    private bool _isDragMode;
 
     public string TimerText
     {
@@ -26,6 +28,18 @@ public sealed class OverlayViewModel : ViewModelBase
     {
         get => _statusText;
         set => SetField(ref _statusText, value);
+    }
+
+    public double Opacity
+    {
+        get => _opacity;
+        set => SetField(ref _opacity, Math.Clamp(value, 0.15, 1.0));
+    }
+
+    public bool IsDragMode
+    {
+        get => _isDragMode;
+        set => SetField(ref _isDragMode, value);
     }
 
     /// <summary>Refreshes overlay text from timer state. Cheap; called on a UI timer.</summary>
