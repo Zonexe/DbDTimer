@@ -48,6 +48,12 @@ public partial class App : System.Windows.Application
             .AddSingleton<ITimerService, TimerService>()
             .AddSingleton<IStatisticsService, StatisticsService>()
             .AddSingleton<IMatchRepository>(_ => new SqliteMatchRepository())
+            .AddSingleton<IMatchStatisticsService, MatchStatisticsService>()
+            .AddSingleton(sp => new DuelDatabase(sp.GetRequiredService<AppLogger>()))
+            .AddSingleton<IPlayerRepository, SqlitePlayerRepository>()
+            .AddSingleton<IKillerRepository, SqliteKillerRepository>()
+            .AddSingleton<IDuelMatchRepository, SqliteDuelMatchRepository>()
+            .AddSingleton<IAttemptRepository, SqliteAttemptRepository>()
             .AddSingleton<ManualDownDetector>()
             .AddSingleton<LogFileWatcher>()
             .AddSingleton<SwitchableFrameSource>()
@@ -70,6 +76,8 @@ public partial class App : System.Windows.Application
             .AddSingleton<MainViewModel>()
             .BuildServiceProvider();
         Services = _services;
+
+        _ = _services.GetRequiredService<DuelDatabase>();
 
         var mainVm = _services.GetRequiredService<MainViewModel>();
         mainVm.LoadSettings();
