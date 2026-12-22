@@ -132,6 +132,11 @@
                 <views:MatchHistoryView Margin="10"/>
             </TabItem>
 
+            <!-- Вкладка персональной статистики игроков -->
+            <TabItem Header="Игроки">
+                <views:PlayerStatsView Margin="10"/>
+            </TabItem>
+
             <!-- Statistics tab -->
             <TabItem Header="Статистика">
                 <views:StatsView Margin="10"/>

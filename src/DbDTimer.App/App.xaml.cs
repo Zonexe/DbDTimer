@@ -75,6 +75,7 @@ public partial class App : System.Windows.Application
             .AddSingleton<OverlayViewModel>()
             .AddSingleton<StatsViewModel>()
             .AddSingleton<MatchHistoryViewModel>()
+            .AddSingleton<PlayerStatsViewModel>()
             .AddSingleton<MatchSetupViewModel>()
             .AddSingleton<MainViewModel>()
             .BuildServiceProvider();
